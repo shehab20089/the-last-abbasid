@@ -10,11 +10,12 @@ signal hit_confirmed(result: DamageResult, hurtbox: Hurtbox)
 
 var _attack: AttackData = null
 var _attacker: Node3D = null
+var _armed: bool = false
 var _hit_receiver_ids: Dictionary = {}
 
 var is_active: bool:
 	get:
-		return monitoring
+		return _armed
 
 func _ready() -> void:
 	monitoring = false
@@ -29,18 +30,24 @@ func begin_attack(attack: AttackData, attacker: Node3D) -> void:
 		return
 	_attack = attack
 	_attacker = attacker
+	_armed = true
 	_hit_receiver_ids.clear()
-	monitoring = true
+	# Deferred: begin/end may be reached from inside area signal chains
+	# (e.g. an attack interrupted by an incoming hit); direct toggling of
+	# `monitoring` during a physics flush is blocked by the engine.
+	set_deferred("monitoring", true)
 
 ## Disables safely; must always be called when the active window ends.
+## Logical disarm is immediate; the Area3D flag follows at end of frame.
 func end_attack() -> void:
-	monitoring = false
+	_armed = false
 	_attack = null
 	_attacker = null
 	_hit_receiver_ids.clear()
+	set_deferred("monitoring", false)
 
 func _on_area_entered(area: Area3D) -> void:
-	if not monitoring or _attack == null:
+	if not _armed or _attack == null:
 		return
 	var hurtbox: Hurtbox = area as Hurtbox
 	if hurtbox == null:

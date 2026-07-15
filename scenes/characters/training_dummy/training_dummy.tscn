@@ -1,9 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/training_dummy.gd" id="1_dummy"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
 [ext_resource type="Script" path="res://scripts/components/damage_receiver.gd" id="3_receiver"]
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="5_hitbox"]
+[ext_resource type="Resource" path="res://data/attacks/dummy_swipe.tres" id="6_swipe"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_dummy"]
 radius = 0.35
@@ -21,10 +23,14 @@ height = 1.8
 radius = 0.45
 height = 1.9
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_attack"]
+radius = 1.9
+
 [node name="TrainingDummy" type="StaticBody3D" groups=["lock_on_targets"]]
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_dummy")
+attack = ExtResource("6_swipe")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -52,6 +58,15 @@ receiver_path = NodePath("../Receiver")
 [node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_hurt")
+
+[node name="AttackHitbox" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("5_hitbox")
+
+[node name="Shape" type="CollisionShape3D" parent="AttackHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_attack")
 
 [node name="HealthLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)

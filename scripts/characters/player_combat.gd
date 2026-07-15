@@ -66,16 +66,16 @@ func set_blade_active(active: bool) -> void:
 		_blade_material.albedo_color = BLADE_ACTIVE_COLOR if active else _blade_base_color
 
 func _on_hit_confirmed(result: DamageResult, _hurtbox: Hurtbox) -> void:
-	_apply_hit_stop(result)
-
-## Global time-scale dip as placeholder hit stop (§10.6). Real implementation
-## may move to per-animation pausing later; kept tiny and non-overlapping.
-func _apply_hit_stop(result: DamageResult) -> void:
 	var attack: AttackData = result.context.attack if result.context != null else null
-	if attack == null or attack.hit_stop_seconds <= 0.0:
-		return
-	if Engine.time_scale < 1.0:
+	if attack != null:
+		apply_time_dip(attack.hit_stop_seconds)
+
+## Global time-scale dip as placeholder hit stop (§10.6). Also used for the
+## parry hit-pause (§10.2). Real implementation may move to per-animation
+## pausing later; kept tiny and non-overlapping.
+func apply_time_dip(seconds: float) -> void:
+	if seconds <= 0.0 or Engine.time_scale < 1.0:
 		return
 	Engine.time_scale = HIT_STOP_TIME_SCALE
-	await get_tree().create_timer(attack.hit_stop_seconds, true, false, true).timeout
+	await get_tree().create_timer(seconds, true, false, true).timeout
 	Engine.time_scale = 1.0

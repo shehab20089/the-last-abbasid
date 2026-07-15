@@ -43,3 +43,15 @@ Manual, in the movement arena:
 - [ ] Near-zero stamina: attacks refuse to start.
 - [ ] Killing a dummy: it grays out, label reads DEAD, lock-on releases, respawns after ~3 s at full HP.
 - [ ] Lock-on (middle mouse): player strafes facing the dummy while moving.
+
+### Defense (practice against DummyB — the one that fights back)
+
+- [ ] DummyB telegraphs: turns orange with a "!" ~0.6 s before its radial swipe.
+- [ ] Hold Q: shield disc appears, movement slows to a strafe; a blocked swipe drains stamina, not health.
+- [ ] Tap Q just as the swipe lands: gold flash + brief time freeze, dummy shows PARRIED and is stunned ~1.5 s (free punish window).
+- [ ] Space: directional dodge with movement input, backstep without; dodging through the swipe takes no damage (i-frames).
+- [ ] Block a swipe with nearly empty stamina: guard breaks — player staggers and cannot act for a moment.
+- [ ] Get hit unguarded: red flash + flinch interrupts what you were doing.
+- [ ] Turn your back and block: the rear hit goes through (guard is frontal only).
+- [ ] Stand in swipes until death: player stops responding, respawns at the arena spawn after ~2 s with full bars.
+- [ ] No recurring errors in the debugger throughout.

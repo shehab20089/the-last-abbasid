@@ -15,3 +15,7 @@ func physics_update(delta: float) -> void:
 func handle_input(event: InputEvent) -> void:
 	if try_start_attack_from_input(event):
 		return
+	if try_start_block_from_input(event):
+		return
+	if try_start_dodge_from_input(event):
+		return

@@ -11,7 +11,7 @@ The GDD is the single source of truth; this file only tracks execution status.
 |---|---|---|
 | M0 — Project bootstrap | Git, folder structure, input map, collision layers, autoloads, bootstrap scene, standards docs | ✅ complete (2026-07-15) |
 | M1 — Graybox movement slice | Player movement, orbit camera + collision, lock-on foundation, graybox arena, target dummy, debug HUD | ✅ complete (2026-07-15) |
-| M2 — Combat sandbox | Health/stamina, AttackData, light/heavy attacks, hitbox/hurtbox, block, parry, dodge, hit reactions, death/respawn | 🔨 in progress |
+| M2 — Combat sandbox | Health/stamina, AttackData, light/heavy attacks, hitbox/hurtbox, block, parry, dodge, hit reactions, death/respawn | 🔎 feature-complete — pending Shehab's manual feel pass, then tag `m2-combat` |
 | M3 — First complete enemy | Light soldier: navigation, perception, positioning, attacks, reactions, engagement coordinator | ⬜ |
 | M4 — Vertical slice encounter | Courtyard, checkpoint, two enemy types, healing, shortcut, save/load, HUD + pause | ⬜ |
 | M5 — Chapter content | Full district graybox, three enemy variants, narrative triggers, encounter placement | ⬜ |
@@ -34,6 +34,8 @@ The GDD is the single source of truth; this file only tracks execution status.
 
 ## Current focus
 
-**M2 — combat sandbox.** Done: health/stamina components; `AttackData` + hitbox/hurtbox/DamageReceiver pipeline; player attack slice (light chain with queued combo, heavy, whiff costs, damageable respawning dummies, HUD health/stamina bars, sprint drain, hit stop). Remaining: defense slice (block, parry, dodge i-frames, guard break extending `DamageReceiver` per §10.5 steps 3–6), hit reactions, player death + respawn in the arena.
+**M2 — combat sandbox is feature-complete.** All §26 M2 deliverables exist and are automated-test-covered: health/stamina, AttackData, light chain + heavy, hitbox/hurtbox pipeline, block, parry, dodge i-frames, guard break, hit reactions, death + respawn, feedback placeholders. DummyB in the arena throws a telegraphed swipe for defense practice.
 
-Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`.
+Next: Shehab's manual feel pass (SMOKE_TEST.md M2 sections) → tag `m2-combat` → **M3: first complete enemy** (light soldier: navigation, perception, combat positioning, attacks, engagement token) reusing the shared components.
+
+Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`.

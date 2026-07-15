@@ -11,10 +11,22 @@ extends CharacterBody3D
 @onready var targeting: TargetingComponent = $Components/TargetingComponent
 @onready var health: HealthComponent = $Components/HealthComponent
 @onready var stamina: StaminaComponent = $Components/StaminaComponent
+@onready var defense: DefenseComponent = $Components/DefenseComponent
+@onready var receiver: DamageReceiver = $Components/DamageReceiver
 @onready var combat: PlayerCombat = $Combat/CombatController
+@onready var _shield: MeshInstance3D = $VisualRoot/Shield
+@onready var _body_mesh: MeshInstance3D = $VisualRoot/CharacterModel
+
+const PARRY_FLASH_COLOR: Color = Color(1.0, 0.92, 0.55)
+const DAMAGE_FLASH_COLOR: Color = Color(1.0, 0.45, 0.35)
+const PARRY_TIME_DIP_SECONDS: float = 0.12
 
 var _camera_rig: CameraRig
 var _last_move_direction: Vector3 = Vector3.FORWARD
+var _spawn_transform: Transform3D
+var _body_material: StandardMaterial3D = null
+var _body_base_color: Color = Color.WHITE
+var _flash_tween: Tween = null
 
 func _ready() -> void:
 	if stats == null:
@@ -23,6 +35,14 @@ func _ready() -> void:
 	_camera_rig = get_node_or_null(camera_rig_path) as CameraRig
 	if _camera_rig == null:
 		push_warning("PlayerController: camera_rig_path not set; movement falls back to world axes.")
+	_spawn_transform = global_transform
+	var shared_material: StandardMaterial3D = _body_mesh.get_surface_override_material(0) as StandardMaterial3D
+	if shared_material != null:
+		_body_material = shared_material.duplicate() as StandardMaterial3D
+		_body_mesh.set_surface_override_material(0, _body_material)
+		_body_base_color = _body_material.albedo_color
+	receiver.hit_received.connect(_on_hit_received)
+	health.died.connect(_on_died)
 	state_machine.setup(self)
 
 func _physics_process(delta: float) -> void:
@@ -88,3 +108,51 @@ func rotate_toward_focus(delta: float) -> void:
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+
+## Lets states point the free-mode facing (e.g. dodge direction).
+func face_direction(direction: Vector3) -> void:
+	if direction.length_squared() > 0.0025:
+		_last_move_direction = direction.normalized()
+
+func set_shield_visible(shown: bool) -> void:
+	if _shield != null:
+		_shield.visible = shown
+
+## Sandbox respawn (checkpoint spawning replaces this in M4).
+func respawn() -> void:
+	health.restore_full()
+	stamina.restore_full()
+	velocity = Vector3.ZERO
+	global_transform = _spawn_transform
+
+## Routes resolved incoming hits to reactions (GDD §10.5 step 8).
+func _on_hit_received(result: DamageResult) -> void:
+	if health.is_dead:
+		return  # death routing happens in _on_died
+	if result.was_parried:
+		_flash_body(PARRY_FLASH_COLOR)
+		combat.apply_time_dip(PARRY_TIME_DIP_SECONDS)
+		return
+	if result.caused_guard_break:
+		state_machine.transition_to(&"Stagger", {"duration": stats.guard_break_stagger_seconds})
+		return
+	if result.was_blocked or result.was_missed:
+		return
+	if result.health_damage > 0.0:
+		_flash_body(DAMAGE_FLASH_COLOR)
+		var heavy: bool = result.context != null and result.context.attack != null \
+				and result.context.attack.causes_heavy_hit_reaction
+		var duration: float = stats.heavy_hit_reaction_seconds if heavy else stats.hit_reaction_seconds
+		state_machine.transition_to(&"Hit", {"duration": duration})
+
+func _on_died(_context: DamageContext) -> void:
+	state_machine.transition_to(&"Dead")
+
+func _flash_body(color: Color) -> void:
+	if _body_material == null:
+		return
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	_body_material.albedo_color = color
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_body_material, "albedo_color", _body_base_color, 0.25)

@@ -22,3 +22,24 @@ func _request_attack(attack: AttackData, chain_index: int) -> bool:
 		return false
 	state_machine.transition_to(&"Attack", {"attack": attack, "chain_index": chain_index})
 	return true
+
+func try_start_block_from_input(event: InputEvent) -> bool:
+	if not event.is_action_pressed(&"block_parry"):
+		return false
+	state_machine.transition_to(&"Block")
+	return true
+
+## Dodge from neutral states and out of Block (GDD §10.2). Direction follows
+## movement input (camera-relative); with no input it is a backstep.
+func try_start_dodge_from_input(event: InputEvent) -> bool:
+	if not event.is_action_pressed(&"dodge"):
+		return false
+	if not player.stamina.can_afford(player.stats.dodge_stamina_cost):
+		return false
+	var direction: Vector3 = player.get_camera_relative_direction(player.get_move_input())
+	if direction.length_squared() < 0.01:
+		direction = Vector3.ZERO  # backstep — DodgeState resolves it, facing kept
+	else:
+		direction = direction.normalized()
+	state_machine.transition_to(&"Dodge", {"direction": direction})
+	return true
