@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="2_rig"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/systems/engagement_coordinator.gd" id="7_coord"]
 [ext_resource type="Script" path="res://scripts/levels/enemy_spawner.gd" id="8_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/light_soldier/light_soldier.tscn" id="9_soldier"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/checkpoint.tscn" id="10_checkpoint"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
 sky_horizon_color = Color(0.68, 0.62, 0.5, 1)
@@ -192,6 +193,10 @@ script = ExtResource("7_coord")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, -10)
 script = ExtResource("8_spawner")
 enemy_scene = ExtResource("9_soldier")
+
+[node name="Checkpoint" parent="." instance=ExtResource("10_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.05, 10)
+checkpoint_id = &"arena_checkpoint"
 
 [node name="DummyA" parent="." instance=ExtResource("4_dummy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -6)

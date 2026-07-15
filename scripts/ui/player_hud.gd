@@ -7,6 +7,7 @@ extends CanvasLayer
 
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _stamina_bar: ProgressBar = %StaminaBar
+@onready var _prompt_label: Label = %PromptLabel
 
 func _ready() -> void:
 	var player: PlayerController = get_node_or_null(player_path) as PlayerController
@@ -15,8 +16,20 @@ func _ready() -> void:
 		return
 	player.health.health_changed.connect(_on_health_changed)
 	player.stamina.stamina_changed.connect(_on_stamina_changed)
+	player.interaction.nearest_changed.connect(_on_nearest_interactable_changed)
 	_on_health_changed(player.health.current_health, player.health.max_health)
 	_on_stamina_changed(player.stamina.current_stamina, player.stamina.max_stamina)
+
+## Small interaction prompt (§17.1): appears only when relevant (§17.4).
+func _on_nearest_interactable_changed(interactable: Area3D) -> void:
+	if interactable == null:
+		_prompt_label.visible = false
+		return
+	var prompt: String = "Interact"
+	if interactable.has_method("get_prompt"):
+		prompt = interactable.get_prompt()
+	_prompt_label.text = "[E]  %s" % prompt
+	_prompt_label.visible = true
 
 func _on_health_changed(current: float, maximum: float) -> void:
 	_health_bar.max_value = maximum

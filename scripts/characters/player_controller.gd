@@ -14,6 +14,7 @@ extends CharacterBody3D
 @onready var defense: DefenseComponent = $Components/DefenseComponent
 @onready var receiver: DamageReceiver = $Components/DamageReceiver
 @onready var combat: PlayerCombat = $Combat/CombatController
+@onready var interaction: InteractionDetector = $InteractionDetector
 @onready var _shield: MeshInstance3D = $VisualRoot/Shield
 @onready var _body_mesh: MeshInstance3D = $VisualRoot/CharacterModel
 
@@ -53,6 +54,12 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"lock_on"):
 		targeting.toggle_lock()
+	if event.is_action_pressed(&"interact"):
+		# Interaction only from neutral states (§9.5 interaction lock; the
+		# rest animation state can replace this gate later).
+		var state_name: StringName = state_machine.get_current_state_name()
+		if state_name == &"Idle" or state_name == &"Move":
+			interaction.try_interact(self)
 	state_machine.handle_input(event)
 
 func get_move_input() -> Vector2:
@@ -118,12 +125,17 @@ func set_shield_visible(shown: bool) -> void:
 	if _shield != null:
 		_shield.visible = shown
 
-## Sandbox respawn (checkpoint spawning replaces this in M4).
+## Failure-loop respawn (GDD §7.3): at the last checkpoint when one exists,
+## otherwise at the level spawn. Also resets transient enemies.
 func respawn() -> void:
 	health.restore_full()
 	stamina.restore_full()
 	velocity = Vector3.ZERO
-	global_transform = _spawn_transform
+	if GameSession.has_respawn_point:
+		global_transform = GameSession.checkpoint_respawn_transform
+	else:
+		global_transform = _spawn_transform
+	GameSession.request_enemy_reset()
 
 ## Routes resolved incoming hits to reactions (GDD §10.5 step 8).
 func _on_hit_received(result: DamageResult) -> void:

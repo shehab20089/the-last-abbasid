@@ -72,3 +72,16 @@ Manual, in the movement arena (the olive soldier guards the far corner, around x
 - [ ] Sneak behind the pillar or alley walls before being seen: it stays calm — no vision through walls.
 - [ ] The one-on-one duel feels readable: you can always tell what it is about to do.
 - [ ] No jitter or foot-sliding wobble while it approaches or holds position.
+
+## Milestone 4 (in progress) — Checkpoint + save foundation
+
+Automated: `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`.
+
+Manual, in the movement arena (the brazier checkpoint sits near x=5 z=10, south-east of spawn):
+
+- [ ] Walking up to the brazier shows the "[E]  Rest at checkpoint" prompt; walking away hides it.
+- [ ] Pressing E at the brazier: the ember brightens, health/stamina refill, dummies and the soldier reset to full.
+- [ ] After resting once, dying anywhere respawns you at the brazier (not the arena spawn), with enemies reset.
+- [ ] Before ever resting, dying still respawns at the arena spawn.
+- [ ] A save file exists after resting (`%APPDATA%/Godot/app_userdata/The Last Abbasid/savegame.json`) and survives restarting the game.
+- [ ] The prompt only appears when relevant — never mid-fight at a distance.

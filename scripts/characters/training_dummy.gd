@@ -53,9 +53,22 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	_attack_hitbox.hit_confirmed.connect(_on_attack_result)
+	GameSession.enemy_reset_requested.connect(_on_reset_requested)
 	if attacks_enabled and attack == null:
 		push_error("TrainingDummy: attacks_enabled without an AttackData assigned (combat data).")
 	_refresh_health_label()
+
+## Checkpoint rest / player respawn resets dummies too (GDD §7.3, §14.4).
+func _on_reset_requested() -> void:
+	_state = STATE_IDLE
+	_cooldown = 1.0
+	_attack_hitbox.end_attack()
+	if health.is_dead:
+		_respawn()
+	else:
+		health.restore_full()
+		_set_tint(_base_color)
+		_refresh_health_label()
 
 func _physics_process(delta: float) -> void:
 	if not attacks_enabled or attack == null or health.is_dead:

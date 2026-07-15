@@ -8,7 +8,10 @@ extends Node3D
 @export var respawn_delay: float = 5.0
 @export var auto_spawn: bool = true
 
+var _current: EnemyController = null
+
 func _ready() -> void:
+	GameSession.enemy_reset_requested.connect(_on_reset_requested)
 	if enemy_scene == null:
 		push_warning("EnemySpawner: no enemy_scene assigned.")
 		return
@@ -18,6 +21,8 @@ func _ready() -> void:
 func _spawn() -> void:
 	if not is_inside_tree():
 		return
+	if _current != null and is_instance_valid(_current) and not _current.is_queued_for_deletion():
+		return
 	var enemy: EnemyController = enemy_scene.instantiate() as EnemyController
 	if enemy == null:
 		push_error("EnemySpawner: enemy_scene root must be an EnemyController.")
@@ -25,6 +30,17 @@ func _spawn() -> void:
 	add_child(enemy)
 	enemy.global_transform = global_transform
 	enemy.health.died.connect(_on_enemy_died, CONNECT_ONE_SHOT)
+	_current = enemy
 
 func _on_enemy_died(_context: DamageContext) -> void:
 	get_tree().create_timer(respawn_delay).timeout.connect(_spawn, CONNECT_ONE_SHOT)
+
+## Checkpoint rest / player respawn resets transient enemies (GDD §7.3,
+## §14.4): replace whatever exists with a fresh soldier at the post.
+func _on_reset_requested() -> void:
+	if enemy_scene == null:
+		return
+	if _current != null and is_instance_valid(_current):
+		_current.queue_free()
+	_current = null
+	_spawn.call_deferred()

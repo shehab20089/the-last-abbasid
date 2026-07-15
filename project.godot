@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 
 GameSession="*res://scripts/core/game_session.gd"
 SceneRouter="*res://scripts/core/scene_router.gd"
+SaveManager="*res://scripts/core/save_manager.gd"
 
 [display]
 
