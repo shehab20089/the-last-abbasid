@@ -34,6 +34,6 @@ The GDD is the single source of truth; this file only tracks execution status.
 
 ## Current focus
 
-**M2 — combat sandbox**: health/stamina components, `AttackData` resource, light/heavy attacks, hitbox/hurtbox pipeline, block/parry/dodge, hit reactions, death/respawn — per GDD §26 Milestone 2 deliverables.
+**M2 — combat sandbox.** Done: health/stamina components; `AttackData` + hitbox/hurtbox/DamageReceiver pipeline; player attack slice (light chain with queued combo, heavy, whiff costs, damageable respawning dummies, HUD health/stamina bars, sprint drain, hit stop). Remaining: defense slice (block, parry, dodge i-frames, guard break extending `DamageReceiver` per §10.5 steps 3–6), hit reactions, player death + respawn in the arena.
 
-Automated movement test: `tests/movement/movement_smoke_test.tscn` (simulated input; prints PASS/FAIL and quits — run headless via `--headless --path . res://tests/movement/movement_smoke_test.tscn`). Keep it green as combat work begins.
+Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`.

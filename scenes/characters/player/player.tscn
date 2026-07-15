@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/player_controller.gd" id="1_ctrl"]
 [ext_resource type="Resource" path="res://data/characters/player_stats.tres" id="2_stats"]
@@ -7,6 +7,16 @@
 [ext_resource type="Script" path="res://scripts/state_machine/player/move_state.gd" id="5_move"]
 [ext_resource type="Script" path="res://scripts/state_machine/player/sprint_state.gd" id="6_sprint"]
 [ext_resource type="Script" path="res://scripts/components/targeting_component.gd" id="7_target"]
+[ext_resource type="Script" path="res://scripts/state_machine/player/attack_state.gd" id="8_attack"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="9_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="10_hitbox"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="11_health"]
+[ext_resource type="Script" path="res://scripts/components/stamina_component.gd" id="12_stamina"]
+[ext_resource type="Script" path="res://scripts/components/damage_receiver.gd" id="13_receiver"]
+[ext_resource type="Script" path="res://scripts/characters/player_combat.gd" id="14_combat"]
+[ext_resource type="Resource" path="res://data/attacks/player_light_1.tres" id="15_l1"]
+[ext_resource type="Resource" path="res://data/attacks/player_light_2.tres" id="16_l2"]
+[ext_resource type="Resource" path="res://data/attacks/player_heavy.tres" id="17_heavy"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 radius = 0.35
@@ -23,9 +33,23 @@ size = Vector3(0.16, 0.16, 0.34)
 albedo_color = Color(0.788235, 0.635294, 0.152941, 1)
 roughness = 0.5
 
+[sub_resource type="BoxMesh" id="BoxMesh_blade"]
+size = Vector3(0.1, 0.1, 1.0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blade"]
+albedo_color = Color(0.72, 0.6, 0.32, 1)
+roughness = 0.35
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
 height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurt"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_weapon"]
+size = Vector3(0.7, 0.9, 1.3)
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
@@ -45,14 +69,62 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.38)
 mesh = SubResource("BoxMesh_marker")
 surface_material_override/0 = SubResource("StandardMaterial3D_marker")
 
+[node name="Blade" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.15, -0.5)
+visible = false
+mesh = SubResource("BoxMesh_blade")
+surface_material_override/0 = SubResource("StandardMaterial3D_blade")
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_body")
 
+[node name="WeaponHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -1)
+collision_layer = 32
+collision_mask = 16
+script = ExtResource("10_hitbox")
+
+[node name="Shape" type="CollisionShape3D" parent="WeaponHitbox"]
+shape = SubResource("BoxShape3D_weapon")
+
+[node name="Hurtboxes" type="Node3D" parent="."]
+
+[node name="BodyHurtbox" type="Area3D" parent="Hurtboxes"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("9_hurtbox")
+receiver_path = NodePath("../../Components/DamageReceiver")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtboxes/BodyHurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_hurt")
+
 [node name="Components" type="Node" parent="."]
+
+[node name="HealthComponent" type="Node" parent="Components"]
+script = ExtResource("11_health")
+
+[node name="StaminaComponent" type="Node" parent="Components"]
+script = ExtResource("12_stamina")
+
+[node name="DamageReceiver" type="Node" parent="Components"]
+script = ExtResource("13_receiver")
+health_path = NodePath("../HealthComponent")
 
 [node name="TargetingComponent" type="Node" parent="Components"]
 script = ExtResource("7_target")
+
+[node name="Combat" type="Node" parent="."]
+
+[node name="CombatController" type="Node" parent="Combat"]
+script = ExtResource("14_combat")
+light_attack_1 = ExtResource("15_l1")
+light_attack_2 = ExtResource("16_l2")
+heavy_attack = ExtResource("17_heavy")
+weapon_hitbox_path = NodePath("../../WeaponHitbox")
+stamina_path = NodePath("../../Components/StaminaComponent")
+blade_path = NodePath("../../VisualRoot/Blade")
 
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("3_sm")
@@ -66,3 +138,6 @@ script = ExtResource("5_move")
 
 [node name="Sprint" type="Node" parent="StateMachine"]
 script = ExtResource("6_sprint")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("8_attack")

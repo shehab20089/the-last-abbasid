@@ -22,7 +22,9 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if current_target == null:
 		return
-	if not is_instance_valid(current_target) or _distance_to(current_target) > max_lock_distance:
+	if not is_instance_valid(current_target) \
+			or not current_target.is_in_group(LOCK_ON_GROUP) \
+			or _distance_to(current_target) > max_lock_distance:
 		clear_target()
 
 func is_locked() -> bool:

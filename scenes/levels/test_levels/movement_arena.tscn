@@ -1,8 +1,10 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="2_rig"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/characters/training_dummy/training_dummy.tscn" id="4_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/ui/player_hud.tscn" id="5_phud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
 sky_horizon_color = Color(0.68, 0.62, 0.5, 1)
@@ -63,18 +65,6 @@ size = Vector3(8, 4, 0.6)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blocks"]
 albedo_color = Color(0.61, 0.56, 0.48, 1)
 roughness = 1.0
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_dummy"]
-radius = 0.35
-height = 1.8
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dummy"]
-radius = 0.35
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dummy"]
-albedo_color = Color(0.45, 0.15, 0.13, 1)
-roughness = 0.9
 
 [node name="MovementArena" type="Node3D"]
 
@@ -188,17 +178,11 @@ surface_material_override/0 = SubResource("StandardMaterial3D_blocks")
 [node name="Collision" type="CollisionShape3D" parent="Geometry/AlleyWallB"]
 shape = SubResource("BoxShape3D_alley")
 
-[node name="TargetDummy" type="StaticBody3D" parent="." groups=["lock_on_targets"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.9, -6)
-collision_layer = 4
-collision_mask = 0
+[node name="DummyA" parent="." instance=ExtResource("4_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -6)
 
-[node name="Mesh" type="MeshInstance3D" parent="TargetDummy"]
-mesh = SubResource("CapsuleMesh_dummy")
-surface_material_override/0 = SubResource("StandardMaterial3D_dummy")
-
-[node name="Collision" type="CollisionShape3D" parent="TargetDummy"]
-shape = SubResource("CapsuleShape3D_dummy")
+[node name="DummyB" parent="." instance=ExtResource("4_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -3.5)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8)
@@ -208,4 +192,7 @@ camera_rig_path = NodePath("../CameraRig")
 follow_target_path = NodePath("../Player")
 
 [node name="DebugHud" parent="." instance=ExtResource("3_hud")]
+player_path = NodePath("../Player")
+
+[node name="PlayerHud" parent="." instance=ExtResource("5_phud")]
 player_path = NodePath("../Player")

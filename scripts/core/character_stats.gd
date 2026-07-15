@@ -9,3 +9,5 @@ extends Resource
 @export var acceleration: float = 16.0
 @export var deceleration: float = 22.0
 @export_range(1.0, 30.0) var rotation_speed: float = 12.0
+## Stamina drained per second while sprinting (GDD §9.3).
+@export var sprint_stamina_cost_per_second: float = 8.0

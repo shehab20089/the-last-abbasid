@@ -45,8 +45,7 @@ func transition_to(state_name: StringName, message: Dictionary = {}) -> void:
 	if next_state == null:
 		push_error("ActorStateMachine: unknown state '%s'." % state_name)
 		return
-	if next_state == current_state:
-		return
+	# Re-entering the current state is allowed (attack chains re-enter Attack).
 	var previous_name: StringName = current_state.name
 	current_state.exit()
 	current_state = next_state

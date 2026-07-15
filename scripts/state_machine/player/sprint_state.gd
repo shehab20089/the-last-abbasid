@@ -1,11 +1,17 @@
 extends PlayerState
 ## Sprint while movement input and the sprint action are both held.
-## Combat recovery restrictions on sprinting arrive with M2 (GDD §8.2).
+## Sprinting drains stamina (GDD §9.3) and ends at depletion.
+## Combat recovery restrictions on sprinting arrive later (GDD §8.2).
 
 func physics_update(delta: float) -> void:
 	var move_input: Vector2 = player.get_move_input()
-	if move_input == Vector2.ZERO or not Input.is_action_pressed(&"sprint"):
+	if move_input == Vector2.ZERO or not Input.is_action_pressed(&"sprint") or player.stamina.is_depleted:
 		state_machine.transition_to(&"Move")
 		return
+	player.stamina.drain(player.stats.sprint_stamina_cost_per_second * delta)
 	player.move_with_input(move_input, player.stats.sprint_speed, delta)
 	player.rotate_toward_focus(delta)
+
+func handle_input(event: InputEvent) -> void:
+	if try_start_attack_from_input(event):
+		return

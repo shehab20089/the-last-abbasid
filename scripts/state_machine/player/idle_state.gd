@@ -6,3 +6,7 @@ func physics_update(delta: float) -> void:
 	player.rotate_toward_focus(delta)
 	if player.get_move_input() != Vector2.ZERO:
 		state_machine.transition_to(&"Move")
+
+func handle_input(event: InputEvent) -> void:
+	if try_start_attack_from_input(event):
+		return

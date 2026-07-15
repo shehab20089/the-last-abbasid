@@ -58,7 +58,7 @@ func _test_sequence(arena: Node) -> void:
 	await _wait(0.3)
 	_check(player.targeting.is_locked(), "lock-on acquires a target")
 	if player.targeting.is_locked():
-		_check(player.targeting.current_target.name == &"TargetDummy", "locked target is TargetDummy")
+		_check(player.targeting.current_target.name == &"DummyA", "locked target is the nearest dummy (DummyA)")
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout

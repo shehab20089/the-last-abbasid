@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+attack_id = &"player_heavy"
+damage = 28.0
+stamina_cost = 22.0
+guard_damage = 25.0
+stagger_damage = 15.0
+startup_time = 0.45
+active_time = 0.2
+recovery_time = 0.6
+can_be_blocked = true
+can_be_parried = true
+causes_heavy_hit_reaction = true
+forward_motion = 2.2
+hit_stop_seconds = 0.09

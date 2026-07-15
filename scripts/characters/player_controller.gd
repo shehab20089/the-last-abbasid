@@ -9,6 +9,9 @@ extends CharacterBody3D
 
 @onready var state_machine: ActorStateMachine = $StateMachine
 @onready var targeting: TargetingComponent = $Components/TargetingComponent
+@onready var health: HealthComponent = $Components/HealthComponent
+@onready var stamina: StaminaComponent = $Components/StaminaComponent
+@onready var combat: PlayerCombat = $Combat/CombatController
 
 var _camera_rig: CameraRig
 var _last_move_direction: Vector3 = Vector3.FORWARD

@@ -26,3 +26,20 @@ Run after every milestone (and before tagging). Launch = F5 in the editor, or th
 - [ ] Debug HUD shows FPS, speed (m/s), state name, joypad count.
 - [ ] Frame-rate independence: traversal feels/measures the same with `Engine.max_fps` 30 vs 144 (temporarily settable in `movement_arena` or via `--fixed-fps` testing).
 - [ ] No recurring errors in the debugger after 2–3 minutes of play.
+
+## Milestone 2 — Combat sandbox
+
+Automated (headless-runnable, keep green): `tests/combat/components_smoke_test.tscn`,
+`tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`.
+
+Manual, in the movement arena:
+
+- [ ] Left-click swings: the gold blade appears, brightens during the active window, vanishes after.
+- [ ] Hitting a dummy: flash, HP label drops, brief hit-stop freeze on contact.
+- [ ] A second left-click during a swing chains into light attack 2; clicking during the windup does nothing.
+- [ ] Right-click heavy: slower windup, bigger damage (28), stronger forward push.
+- [ ] Stamina bar drops per swing and while sprinting; refills after a short pause.
+- [ ] Whiffed swings still cost stamina.
+- [ ] Near-zero stamina: attacks refuse to start.
+- [ ] Killing a dummy: it grays out, label reads DEAD, lock-on releases, respawns after ~3 s at full HP.
+- [ ] Lock-on (middle mouse): player strafes facing the dummy while moving.
