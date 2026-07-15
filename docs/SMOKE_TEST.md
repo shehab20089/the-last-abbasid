@@ -96,3 +96,13 @@ Automated: `tests/combat/player_heal_test.tscn`.
 - [ ] Getting hit during the drink cancels it — the charge is still gone and no health arrives (heal carelessly near the soldier and it will punish you).
 - [ ] With zero pips, R does nothing.
 - [ ] Resting at the brazier (or dying and respawning) refills all pips.
+
+### Shortcut door
+
+Automated: `tests/saving/shortcut_door_test.tscn`.
+
+- [ ] A stone slab blocks the east end of the narrow alley; "[E]  Open shortcut" appears beside it.
+- [ ] Pressing E: the slab sinks into the ground and the alley becomes a usable shortcut.
+- [ ] The prompt is gone afterward — it cannot be "re-opened".
+- [ ] Die and respawn: the door stays open.
+- [ ] Quit the game entirely and relaunch: the door starts open (flag read from the save file).
