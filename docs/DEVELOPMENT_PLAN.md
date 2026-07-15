@@ -10,7 +10,7 @@ The GDD is the single source of truth; this file only tracks execution status.
 | Milestone | Content | Status |
 |---|---|---|
 | M0 — Project bootstrap | Git, folder structure, input map, collision layers, autoloads, bootstrap scene, standards docs | ✅ complete (2026-07-15) |
-| M1 — Graybox movement slice | Player movement, orbit camera + collision, lock-on foundation, graybox arena, target dummy, debug HUD | 🔨 in progress |
+| M1 — Graybox movement slice | Player movement, orbit camera + collision, lock-on foundation, graybox arena, target dummy, debug HUD | ✅ complete (2026-07-15) |
 | M2 — Combat sandbox | Health/stamina, AttackData, light/heavy attacks, hitbox/hurtbox, block, parry, dodge, hit reactions, death/respawn | ⬜ |
 | M3 — First complete enemy | Light soldier: navigation, perception, positioning, attacks, reactions, engagement coordinator | ⬜ |
 | M4 — Vertical slice encounter | Courtyard, checkpoint, two enemy types, healing, shortcut, save/load, HUD + pause | ⬜ |
@@ -34,4 +34,6 @@ The GDD is the single source of truth; this file only tracks execution status.
 
 ## Current focus
 
-**M1 — graybox movement slice.** Next after M1: combat sandbox (M2) starting with health/stamina components and the AttackData resource, per GDD §26 Milestone 2 deliverables.
+**M2 — combat sandbox**: health/stamina components, `AttackData` resource, light/heavy attacks, hitbox/hurtbox pipeline, block/parry/dodge, hit reactions, death/respawn — per GDD §26 Milestone 2 deliverables.
+
+Automated movement test: `tests/movement/movement_smoke_test.tscn` (simulated input; prints PASS/FAIL and quits — run headless via `--headless --path . res://tests/movement/movement_smoke_test.tscn`). Keep it green as combat work begins.

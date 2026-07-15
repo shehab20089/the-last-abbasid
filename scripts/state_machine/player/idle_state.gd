@@ -1,0 +1,8 @@
+extends PlayerState
+## Idle: decelerate to a stop; leave as soon as movement input appears.
+
+func physics_update(delta: float) -> void:
+	player.decelerate(delta)
+	player.rotate_toward_focus(delta)
+	if player.get_move_input() != Vector2.ZERO:
+		state_machine.transition_to(&"Move")
