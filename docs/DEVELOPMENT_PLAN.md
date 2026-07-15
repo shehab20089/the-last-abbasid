@@ -11,7 +11,7 @@ The GDD is the single source of truth; this file only tracks execution status.
 |---|---|---|
 | M0 — Project bootstrap | Git, folder structure, input map, collision layers, autoloads, bootstrap scene, standards docs | ✅ complete (2026-07-15) |
 | M1 — Graybox movement slice | Player movement, orbit camera + collision, lock-on foundation, graybox arena, target dummy, debug HUD | ✅ complete (2026-07-15) |
-| M2 — Combat sandbox | Health/stamina, AttackData, light/heavy attacks, hitbox/hurtbox, block, parry, dodge, hit reactions, death/respawn | ⬜ |
+| M2 — Combat sandbox | Health/stamina, AttackData, light/heavy attacks, hitbox/hurtbox, block, parry, dodge, hit reactions, death/respawn | 🔨 in progress |
 | M3 — First complete enemy | Light soldier: navigation, perception, positioning, attacks, reactions, engagement coordinator | ⬜ |
 | M4 — Vertical slice encounter | Courtyard, checkpoint, two enemy types, healing, shortcut, save/load, HUD + pause | ⬜ |
 | M5 — Chapter content | Full district graybox, three enemy variants, narrative triggers, encounter placement | ⬜ |
