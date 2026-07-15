@@ -1,0 +1,19 @@
+class_name AttackData
+extends Resource
+## One attack's gameplay values (GDD §10.3 — fields are the canonical set).
+## Animation owns presentation and precise timing events; this Resource owns
+## the rules and numbers. Instances live under data/attacks/.
+
+@export var attack_id: StringName
+@export var damage: float = 10.0
+@export var stamina_cost: float = 10.0
+@export var guard_damage: float = 10.0
+@export var stagger_damage: float = 5.0
+@export var startup_time: float = 0.2
+@export var active_time: float = 0.15
+@export var recovery_time: float = 0.35
+@export var can_be_blocked: bool = true
+@export var can_be_parried: bool = true
+@export var causes_heavy_hit_reaction: bool = false
+@export var forward_motion: float = 0.0
+@export var hit_stop_seconds: float = 0.04

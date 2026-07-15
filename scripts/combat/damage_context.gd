@@ -7,6 +7,9 @@ extends RefCounted
 ## work (guard damage, stagger damage, parryable flags).
 
 var attacker: Node3D = null
+## The attack this strike came from — gives the DamageReceiver access to
+## guard damage, stagger, and can_be_blocked/parried flags (defense slice).
+var attack: AttackData = null
 var attack_id: StringName = &""
 var damage: float = 0.0
 ## World-space direction of the strike (attacker -> defender), used later for
