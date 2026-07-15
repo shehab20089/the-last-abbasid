@@ -1,0 +1,9 @@
+# Godot generated cache (never commit)
+.godot/
+
+# Temporary files
+*.tmp
+
+# OS junk
+Thumbs.db
+Desktop.ini
