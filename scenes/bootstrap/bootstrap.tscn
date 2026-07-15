@@ -1,0 +1,95 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/bootstrap.gd" id="1_boot"]
+
+[node name="Bootstrap" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_boot")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0784314, 0.109804, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788235, 0.635294, 0.152941, 1)
+theme_override_font_sizes/font_size = 42
+text = "THE LAST ABBASID"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.658824, 0.623529, 0.54902, 1)
+theme_override_font_sizes/font_size = 16
+text = "Development bootstrap — Milestone 0"
+horizontal_alignment = 1
+
+[node name="SpacerA" type="Control" parent="CenterContainer/Layout"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+
+[node name="VersionLabel" type="Label" parent="CenterContainer/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_font_sizes/font_size = 15
+text = "Godot version"
+horizontal_alignment = 1
+
+[node name="JoypadLabel" type="Label" parent="CenterContainer/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_font_sizes/font_size = 15
+text = "Gamepads: -"
+horizontal_alignment = 1
+
+[node name="HeldActionsLabel" type="Label" parent="CenterContainer/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_font_sizes/font_size = 15
+text = "Held actions: -"
+horizontal_alignment = 1
+
+[node name="LastActionLabel" type="Label" parent="CenterContainer/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_font_sizes/font_size = 15
+text = "Last action: -"
+horizontal_alignment = 1
+
+[node name="SpacerB" type="Control" parent="CenterContainer/Layout"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+
+[node name="HintLabel" type="Label" parent="CenterContainer/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788235, 0.635294, 0.152941, 1)
+theme_override_font_sizes/font_size = 17
+text = "..."
+horizontal_alignment = 1

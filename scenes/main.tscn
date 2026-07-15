@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://da5lyiyekl8xt"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dusk"]
 sky_top_color = Color(0.219608, 0.286275, 0.443137, 1)
@@ -20,17 +20,16 @@ size = Vector2(40, 40)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sand"]
 albedo_color = Color(0.760784, 0.658824, 0.501961, 1)
-roughness = 1.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_pillar"]
 size = Vector3(1, 4, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_lintel"]
-size = Vector3(5.8, 0.8, 1.2)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
 albedo_color = Color(0.619608, 0.54902, 0.45098, 1)
 roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_lintel"]
+size = Vector3(5.8, 0.8, 1.2)
 
 [node name="Main" type="Node3D" unique_id=2086759459]
 
@@ -50,19 +49,19 @@ environment = SubResource("Environment_dusk")
 mesh = SubResource("PlaneMesh_ground")
 surface_material_override/0 = SubResource("StandardMaterial3D_sand")
 
-[node name="Gate" type="Node3D" parent="."]
+[node name="Gate" type="Node3D" parent="." unique_id=1405890459]
 
-[node name="PillarLeft" type="MeshInstance3D" parent="Gate"]
+[node name="PillarLeft" type="MeshInstance3D" parent="Gate" unique_id=1445782609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2, 0)
 mesh = SubResource("BoxMesh_pillar")
 surface_material_override/0 = SubResource("StandardMaterial3D_stone")
 
-[node name="PillarRight" type="MeshInstance3D" parent="Gate"]
+[node name="PillarRight" type="MeshInstance3D" parent="Gate" unique_id=1875099599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2, 0)
 mesh = SubResource("BoxMesh_pillar")
 surface_material_override/0 = SubResource("StandardMaterial3D_stone")
 
-[node name="Lintel" type="MeshInstance3D" parent="Gate"]
+[node name="Lintel" type="MeshInstance3D" parent="Gate" unique_id=1682940435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
 mesh = SubResource("BoxMesh_lintel")
 surface_material_override/0 = SubResource("StandardMaterial3D_stone")
