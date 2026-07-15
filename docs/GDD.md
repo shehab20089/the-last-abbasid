@@ -1129,66 +1129,66 @@ Arabic dialogue can strengthen identity. Subtitles should support Arabic and Eng
 res://
   addons/
   assets/
-    animations/
-    audio/
-      ambience/
-      dialogue/
-      effects/
-      ui/
-      vocals/
-    fonts/
-    materials/
-    models/
-      characters/
-      environment/
-      props/
-      weapons/
-    textures/
-    vfx/
+	animations/
+	audio/
+	  ambience/
+	  dialogue/
+	  effects/
+	  ui/
+	  vocals/
+	fonts/
+	materials/
+	models/
+	  characters/
+	  environment/
+	  props/
+	  weapons/
+	textures/
+	vfx/
   data/
-    attacks/
-    characters/
-    enemies/
-    items/
-    settings/
+	attacks/
+	characters/
+	enemies/
+	items/
+	settings/
   scenes/
-    bootstrap/
-    camera/
-    characters/
-      player/
-      shared/
-    enemies/
-      base/
-      light_soldier/
-      armored_soldier/
-      elite/
-      boss_captain/
-    interactables/
-    levels/
-      chapter_01/
-      test_levels/
-    props/
-    systems/
-      checkpoints/
-      combat/
-      encounters/
-      saving/
-    ui/
+	bootstrap/
+	camera/
+	characters/
+	  player/
+	  shared/
+	enemies/
+	  base/
+	  light_soldier/
+	  armored_soldier/
+	  elite/
+	  boss_captain/
+	interactables/
+	levels/
+	  chapter_01/
+	  test_levels/
+	props/
+	systems/
+	  checkpoints/
+	  combat/
+	  encounters/
+	  saving/
+	ui/
   scripts/
-    core/
-    components/
-    state_machine/
-      player/
-      enemy/
-    interfaces/
-    utilities/
+	core/
+	components/
+	state_machine/
+	  player/
+	  enemy/
+	interfaces/
+	utilities/
   shaders/
   tests/
-    combat/
-    enemies/
-    movement/
-    saving/
-    ui/
+	combat/
+	enemies/
+	movement/
+	saving/
+	ui/
   localization/
   project.godot
 ```
@@ -1237,33 +1237,33 @@ Suggested structure:
 ```text
 Player (CharacterBody3D)
   VisualRoot (Node3D)
-    CharacterModel (imported scene)
-    WeaponSocket
-      Sword
-    ShieldSocket
-      Shield
+	CharacterModel (imported scene)
+	WeaponSocket
+	  Sword
+	ShieldSocket
+	  Shield
   CollisionShape3D
   Hurtboxes (Node3D)
-    BodyHurtbox (Area3D)
+	BodyHurtbox (Area3D)
   Combat (Node)
-    WeaponHitbox (Area3D)
-    CombatController
+	WeaponHitbox (Area3D)
+	CombatController
   Components (Node)
-    HealthComponent
-    StaminaComponent
-    DamageReceiver
-    InteractionDetector
-    TargetingComponent
+	HealthComponent
+	StaminaComponent
+	DamageReceiver
+	InteractionDetector
+	TargetingComponent
   StateMachine (Node)
-    IdleState
-    MoveState
-    SprintState
-    AttackState
-    BlockState
-    DodgeState
-    HealState
-    HitState
-    DeadState
+	IdleState
+	MoveState
+	SprintState
+	AttackState
+	BlockState
+	DodgeState
+	HealState
+	HitState
+	DeadState
   AnimationPlayer
   AnimationTree
   Audio (Node3D)
@@ -1277,20 +1277,20 @@ The exact imported model hierarchy may differ. Gameplay code should reference st
 ```text
 EnemyBase (CharacterBody3D)
   VisualRoot (Node3D)
-    CharacterModel
-    WeaponSocket
+	CharacterModel
+	WeaponSocket
   CollisionShape3D
   NavigationAgent3D
   Perception (Node3D)
   Hurtboxes (Node3D)
   Combat (Node)
-    WeaponHitbox
-    EnemyCombatController
+	WeaponHitbox
+	EnemyCombatController
   Components (Node)
-    HealthComponent
-    StaminaOrPoiseComponent
-    DamageReceiver
-    EngagementComponent
+	HealthComponent
+	StaminaOrPoiseComponent
+	DamageReceiver
+	EngagementComponent
   StateMachine (Node)
   AnimationPlayer
   AnimationTree
@@ -1400,16 +1400,16 @@ var actor: CharacterBody3D
 var state_machine: ActorStateMachine
 
 func enter(_message: Dictionary = {}) -> void:
-    pass
+	pass
 
 func exit() -> void:
-    pass
+	pass
 
 func physics_update(_delta: float) -> void:
-    pass
+	pass
 
 func handle_input(_event: InputEvent) -> void:
-    pass
+	pass
 ```
 
 Rules:
@@ -1474,12 +1474,12 @@ Suggested schema:
   "chapter_id": "chapter_01",
   "checkpoint_id": "market_courtyard",
   "player": {
-    "healing_upgrade_level": 0
+	"healing_upgrade_level": 0
   },
   "world_flags": {
-    "archive_shortcut_open": true,
-    "scholar_conversation_seen": true,
-    "boss_defeated": false
+	"archive_shortcut_open": true,
+	"scholar_conversation_seen": true,
+	"boss_defeated": false
   },
   "collectibles": [
     "manuscript_01"

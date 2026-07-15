@@ -1,0 +1,25 @@
+class_name EnemyProfile
+extends Resource
+## Enemy tuning data (GDD §22.7 canonical fields, plus M3 extensions for the
+## light soldier). Variants are new .tres files, not new code.
+
+@export var display_name: String
+@export var max_health: float = 100.0
+@export var move_speed: float = 3.0
+@export var acceleration: float = 12.0
+@export var rotation_speed: float = 8.0
+@export var sight_distance: float = 14.0
+@export_range(0.0, 180.0) var field_of_view_degrees: float = 100.0
+@export var preferred_distance: float = 2.0
+@export var attack_set: AttackSet
+@export var decision_cooldown: float = 0.25
+@export var engagement_priority: float = 1.0
+
+@export_group("M3 extensions")
+@export var attack_range: float = 1.9
+@export var attack_cooldown_seconds: float = 2.2
+## How long the enemy keeps hunting after losing sight (GDD §12.2 memory).
+@export var sight_memory_seconds: float = 3.5
+@export var hit_stagger_seconds: float = 0.35
+## Punish window after this enemy's attack is parried (GDD §10.2).
+@export var parried_stagger_seconds: float = 1.6

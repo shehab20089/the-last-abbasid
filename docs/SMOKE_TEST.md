@@ -55,3 +55,20 @@ Manual, in the movement arena:
 - [ ] Turn your back and block: the rear hit goes through (guard is frontal only).
 - [ ] Stand in swipes until death: player stops responding, respawns at the arena spawn after ~2 s with full bars.
 - [ ] No recurring errors in the debugger throughout.
+
+## Milestone 3 — First enemy (light soldier)
+
+Automated: `tests/enemies/light_soldier_test.tscn`.
+
+Manual, in the movement arena (the olive soldier guards the far corner, around x=-8 z=-10):
+
+- [ ] The soldier idles at its post with a state label overhead (Guard).
+- [ ] Walk into its view: it spots you (Chase), navigates around obstacles, and settles at sword range (CombatPosition) instead of body-blocking you.
+- [ ] It turns orange during its windup, then swings — block, parry, and dodge all answer it.
+- [ ] Parry its swing: it staggers ~1.6 s (label shows Stagger) — free punish window.
+- [ ] Your hits interrupt it with a brief stagger (light soldiers fold under pressure, GDD §11.1).
+- [ ] Kill it: corpse grays out and stops blocking lock-on, disappears after ~4 s, and a fresh soldier spawns at the post ~5 s later.
+- [ ] Sprint far away mid-fight: it hunts briefly, gives up, walks home, and resets to full health.
+- [ ] Sneak behind the pillar or alley walls before being seen: it stays calm — no vision through walls.
+- [ ] The one-on-one duel feels readable: you can always tell what it is about to do.
+- [ ] No jitter or foot-sliding wobble while it approaches or holds position.

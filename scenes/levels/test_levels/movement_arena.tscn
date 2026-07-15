@@ -1,10 +1,14 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="2_rig"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/characters/training_dummy/training_dummy.tscn" id="4_dummy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/player_hud.tscn" id="5_phud"]
+[ext_resource type="Script" path="res://scripts/levels/runtime_nav_baker.gd" id="6_baker"]
+[ext_resource type="Script" path="res://scripts/systems/engagement_coordinator.gd" id="7_coord"]
+[ext_resource type="Script" path="res://scripts/levels/enemy_spawner.gd" id="8_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/light_soldier/light_soldier.tscn" id="9_soldier"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
 sky_horizon_color = Color(0.68, 0.62, 0.5, 1)
@@ -76,7 +80,7 @@ transform = Transform3D(0.81915, 0.46985, -0.32899, 0, 0.57358, 0.81915, 0.57358
 light_energy = 1.2
 shadow_enabled = true
 
-[node name="Geometry" type="Node3D" parent="."]
+[node name="Geometry" type="Node3D" parent="." groups=["navigation_geometry"]]
 
 [node name="Floor" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -177,6 +181,17 @@ surface_material_override/0 = SubResource("StandardMaterial3D_blocks")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/AlleyWallB"]
 shape = SubResource("BoxShape3D_alley")
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+script = ExtResource("6_baker")
+
+[node name="EngagementCoordinator" type="Node" parent="." groups=["engagement_coordinator"]]
+script = ExtResource("7_coord")
+
+[node name="SoldierSpawner" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, -10)
+script = ExtResource("8_spawner")
+enemy_scene = ExtResource("9_soldier")
 
 [node name="DummyA" parent="." instance=ExtResource("4_dummy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -6)

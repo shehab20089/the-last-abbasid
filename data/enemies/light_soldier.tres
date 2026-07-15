@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyProfile" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_profile.gd" id="1_profile"]
+[ext_resource type="Resource" path="res://data/enemies/light_soldier_attacks.tres" id="2_attacks"]
+
+[resource]
+script = ExtResource("1_profile")
+display_name = "Light Soldier"
+max_health = 60.0
+move_speed = 3.4
+acceleration = 14.0
+rotation_speed = 9.0
+sight_distance = 12.0
+field_of_view_degrees = 110.0
+preferred_distance = 1.6
+attack_set = ExtResource("2_attacks")
+decision_cooldown = 0.25
+engagement_priority = 1.0
+attack_range = 1.9
+attack_cooldown_seconds = 2.2
+sight_memory_seconds = 3.5
+hit_stagger_seconds = 0.35
+parried_stagger_seconds = 1.6
