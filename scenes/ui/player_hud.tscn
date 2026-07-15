@@ -75,6 +75,12 @@ show_percentage = false
 theme_override_styles/background = SubResource("StyleBoxFlat_stamina_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_stamina_fill")
 
+[node name="ChargePips" type="HBoxContainer" parent="Root/Bars"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 5
+
 [node name="PromptLabel" type="Label" parent="Root"]
 unique_name_in_owner = true
 visible = false

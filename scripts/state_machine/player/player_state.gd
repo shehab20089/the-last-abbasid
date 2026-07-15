@@ -29,6 +29,17 @@ func try_start_block_from_input(event: InputEvent) -> bool:
 	state_machine.transition_to(&"Block")
 	return true
 
+## Heal from neutral states (GDD §9.4): needs a charge and missing health.
+func try_start_heal_from_input(event: InputEvent) -> bool:
+	if not event.is_action_pressed(&"heal"):
+		return false
+	if not player.healing.has_charge():
+		return false
+	if player.health.current_health >= player.health.max_health:
+		return false
+	state_machine.transition_to(&"Heal")
+	return true
+
 ## Dodge from neutral states and out of Block (GDD §10.2). Direction follows
 ## movement input (camera-relative); with no input it is a backstep.
 func try_start_dodge_from_input(event: InputEvent) -> bool:

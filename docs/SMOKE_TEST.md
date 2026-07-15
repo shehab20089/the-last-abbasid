@@ -85,3 +85,14 @@ Manual, in the movement arena (the brazier checkpoint sits near x=5 z=10, south-
 - [ ] Before ever resting, dying still respawns at the arena spawn.
 - [ ] A save file exists after resting (`%APPDATA%/Godot/app_userdata/The Last Abbasid/savegame.json`) and survives restarting the game.
 - [ ] The prompt only appears when relevant — never mid-fight at a distance.
+
+### Healing item
+
+Automated: `tests/combat/player_heal_test.tscn`.
+
+- [ ] Three green charge pips sit under the stamina bar.
+- [ ] R at full health does nothing (no charge wasted).
+- [ ] Take damage, press R: slow drinking walk, then the green flash lands the heal ~0.8 s in; one pip empties.
+- [ ] Getting hit during the drink cancels it — the charge is still gone and no health arrives (heal carelessly near the soldier and it will punish you).
+- [ ] With zero pips, R does nothing.
+- [ ] Resting at the brazier (or dying and respawning) refills all pips.

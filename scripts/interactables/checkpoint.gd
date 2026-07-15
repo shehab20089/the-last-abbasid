@@ -26,6 +26,7 @@ func interact(player_node: Node) -> void:
 	GameSession.checkpoint_reached_at(checkpoint_id, _respawn_point.global_transform)
 	player.health.restore_full()
 	player.stamina.restore_full()
+	player.healing.restore_charges()
 	GameSession.request_enemy_reset()
 	_set_lit(true)
 

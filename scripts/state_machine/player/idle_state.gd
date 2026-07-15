@@ -14,3 +14,5 @@ func handle_input(event: InputEvent) -> void:
 		return
 	if try_start_dodge_from_input(event):
 		return
+	if try_start_heal_from_input(event):
+		return

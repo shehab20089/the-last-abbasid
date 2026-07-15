@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/player_controller.gd" id="1_ctrl"]
 [ext_resource type="Resource" path="res://data/characters/player_stats.tres" id="2_stats"]
@@ -23,6 +23,8 @@
 [ext_resource type="Script" path="res://scripts/state_machine/player/stunned_state.gd" id="21_stun"]
 [ext_resource type="Script" path="res://scripts/state_machine/player/dead_state.gd" id="22_dead"]
 [ext_resource type="Script" path="res://scripts/components/interaction_detector.gd" id="23_interact"]
+[ext_resource type="Script" path="res://scripts/components/healing_component.gd" id="24_healing"]
+[ext_resource type="Script" path="res://scripts/state_machine/player/heal_state.gd" id="25_heal"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 radius = 0.35
@@ -150,6 +152,9 @@ defense_path = NodePath("../DefenseComponent")
 [node name="DefenseComponent" type="Node" parent="Components"]
 script = ExtResource("18_defense")
 
+[node name="HealingComponent" type="Node" parent="Components"]
+script = ExtResource("24_healing")
+
 [node name="TargetingComponent" type="Node" parent="Components"]
 script = ExtResource("7_target")
 
@@ -194,3 +199,6 @@ script = ExtResource("21_stun")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("22_dead")
+
+[node name="Heal" type="Node" parent="StateMachine"]
+script = ExtResource("25_heal")

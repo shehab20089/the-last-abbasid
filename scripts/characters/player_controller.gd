@@ -13,6 +13,7 @@ extends CharacterBody3D
 @onready var stamina: StaminaComponent = $Components/StaminaComponent
 @onready var defense: DefenseComponent = $Components/DefenseComponent
 @onready var receiver: DamageReceiver = $Components/DamageReceiver
+@onready var healing: HealingComponent = $Components/HealingComponent
 @onready var combat: PlayerCombat = $Combat/CombatController
 @onready var interaction: InteractionDetector = $InteractionDetector
 @onready var _shield: MeshInstance3D = $VisualRoot/Shield
@@ -20,6 +21,7 @@ extends CharacterBody3D
 
 const PARRY_FLASH_COLOR: Color = Color(1.0, 0.92, 0.55)
 const DAMAGE_FLASH_COLOR: Color = Color(1.0, 0.45, 0.35)
+const HEAL_FLASH_COLOR: Color = Color(0.55, 0.9, 0.5)
 const PARRY_TIME_DIP_SECONDS: float = 0.12
 
 var _camera_rig: CameraRig
@@ -125,11 +127,15 @@ func set_shield_visible(shown: bool) -> void:
 	if _shield != null:
 		_shield.visible = shown
 
+func flash_heal() -> void:
+	_flash_body(HEAL_FLASH_COLOR)
+
 ## Failure-loop respawn (GDD §7.3): at the last checkpoint when one exists,
-## otherwise at the level spawn. Also resets transient enemies.
+## otherwise at the level spawn. Restores healing charges and resets enemies.
 func respawn() -> void:
 	health.restore_full()
 	stamina.restore_full()
+	healing.restore_charges()
 	velocity = Vector3.ZERO
 	if GameSession.has_respawn_point:
 		global_transform = GameSession.checkpoint_respawn_transform
