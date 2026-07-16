@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c8744vspwwuao"]
 
-[ext_resource type="Script" path="res://tests/animation/rig_animation_test.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://itva4o63d7bh" path="res://tests/animation/rig_animation_test.gd" id="1_test"]
 
-[node name="RigAnimationTest" type="Node"]
+[node name="RigAnimationTest" type="Node" unique_id=1300769281]
 script = ExtResource("1_test")
