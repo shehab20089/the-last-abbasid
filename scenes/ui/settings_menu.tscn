@@ -1,0 +1,216 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_settings"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.09, 0.09, 0.11, 0.97)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -240.0
+offset_right = 250.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 20
+
+[node name="Layout" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788235, 0.635294, 0.152941, 1)
+theme_override_font_sizes/font_size = 26
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="MasterRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/MasterRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Master volume"
+
+[node name="MasterSlider" type="HSlider" parent="Panel/Margin/Layout/MasterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="EffectsRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/EffectsRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Effects volume"
+
+[node name="EffectsSlider" type="HSlider" parent="Panel/Margin/Layout/EffectsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="DialogueRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/DialogueRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Dialogue volume"
+
+[node name="DialogueSlider" type="HSlider" parent="Panel/Margin/Layout/DialogueRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="AmbienceRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/AmbienceRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Vocal ambience volume"
+
+[node name="AmbienceSlider" type="HSlider" parent="Panel/Margin/Layout/AmbienceRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MouseRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/MouseRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Mouse sensitivity"
+
+[node name="MouseSensSlider" type="HSlider" parent="Panel/Margin/Layout/MouseRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.2
+max_value = 3.0
+step = 0.1
+value = 1.0
+
+[node name="StickRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/StickRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Controller sensitivity"
+
+[node name="StickSensSlider" type="HSlider" parent="Panel/Margin/Layout/StickRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.2
+max_value = 3.0
+step = 0.1
+value = 1.0
+
+[node name="InvertRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/InvertRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Invert camera Y"
+
+[node name="InvertYCheck" type="CheckButton" parent="Panel/Margin/Layout/InvertRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FullscreenRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/FullscreenRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="FullscreenCheck" type="CheckButton" parent="Panel/Margin/Layout/FullscreenRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VsyncRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/VsyncRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "VSync"
+
+[node name="VsyncCheck" type="CheckButton" parent="Panel/Margin/Layout/VsyncRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="Panel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Panel/Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back"

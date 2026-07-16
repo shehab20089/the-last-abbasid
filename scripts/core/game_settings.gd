@@ -1,0 +1,139 @@
+extends Node
+## Autoload `GameSettings` — player-facing settings (GDD §17.3 foundation):
+## volumes, camera sensitivity, invert Y, fullscreen, VSync. Stored in
+## user://settings.cfg, deliberately separate from the gameplay save
+## (§25.3). Subtitles, camera shake, vibration, resolution, and remapping
+## join when their systems exist.
+
+signal settings_changed
+
+const SETTINGS_PATH: String = "user://settings.cfg"
+const SECTION: String = "settings"
+
+var master_volume: float = 1.0
+var effects_volume: float = 1.0
+var dialogue_volume: float = 1.0
+var ambience_volume: float = 1.0
+var mouse_sensitivity_scale: float = 1.0
+var stick_sensitivity_scale: float = 1.0
+var invert_y: bool = false
+var fullscreen: bool = false
+var vsync: bool = true
+
+func _ready() -> void:
+	load_settings()
+	apply_all()
+
+# --- Setters (apply live, persist immediately) -------------------------------
+
+func set_master_volume(value: float) -> void:
+	master_volume = clampf(value, 0.0, 1.0)
+	_apply_bus_volume(&"Master", master_volume)
+	_persist()
+
+func set_effects_volume(value: float) -> void:
+	effects_volume = clampf(value, 0.0, 1.0)
+	_apply_bus_volume(&"Effects", effects_volume)
+	_persist()
+
+func set_dialogue_volume(value: float) -> void:
+	dialogue_volume = clampf(value, 0.0, 1.0)
+	_apply_bus_volume(&"Dialogue", dialogue_volume)
+	_persist()
+
+func set_ambience_volume(value: float) -> void:
+	ambience_volume = clampf(value, 0.0, 1.0)
+	_apply_bus_volume(&"Ambience", ambience_volume)
+	_persist()
+
+func set_mouse_sensitivity_scale(value: float) -> void:
+	mouse_sensitivity_scale = clampf(value, 0.2, 3.0)
+	_persist()
+
+func set_stick_sensitivity_scale(value: float) -> void:
+	stick_sensitivity_scale = clampf(value, 0.2, 3.0)
+	_persist()
+
+func set_invert_y(value: bool) -> void:
+	invert_y = value
+	_persist()
+
+func set_fullscreen(value: bool) -> void:
+	fullscreen = value
+	_apply_window_mode()
+	_persist()
+
+func set_vsync(value: bool) -> void:
+	vsync = value
+	_apply_vsync()
+	_persist()
+
+# --- Apply / persist ----------------------------------------------------------
+
+func apply_all() -> void:
+	_apply_bus_volume(&"Master", master_volume)
+	_apply_bus_volume(&"Effects", effects_volume)
+	_apply_bus_volume(&"Dialogue", dialogue_volume)
+	_apply_bus_volume(&"Ambience", ambience_volume)
+	_apply_window_mode()
+	_apply_vsync()
+
+func save_settings() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	config.set_value(SECTION, "master_volume", master_volume)
+	config.set_value(SECTION, "effects_volume", effects_volume)
+	config.set_value(SECTION, "dialogue_volume", dialogue_volume)
+	config.set_value(SECTION, "ambience_volume", ambience_volume)
+	config.set_value(SECTION, "mouse_sensitivity_scale", mouse_sensitivity_scale)
+	config.set_value(SECTION, "stick_sensitivity_scale", stick_sensitivity_scale)
+	config.set_value(SECTION, "invert_y", invert_y)
+	config.set_value(SECTION, "fullscreen", fullscreen)
+	config.set_value(SECTION, "vsync", vsync)
+	var error: Error = config.save(SETTINGS_PATH)
+	if error != OK:
+		push_warning("GameSettings: could not save settings (error %d)." % error)
+
+func load_settings() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		return  # first run: defaults stand
+	master_volume = clampf(float(config.get_value(SECTION, "master_volume", master_volume)), 0.0, 1.0)
+	effects_volume = clampf(float(config.get_value(SECTION, "effects_volume", effects_volume)), 0.0, 1.0)
+	dialogue_volume = clampf(float(config.get_value(SECTION, "dialogue_volume", dialogue_volume)), 0.0, 1.0)
+	ambience_volume = clampf(float(config.get_value(SECTION, "ambience_volume", ambience_volume)), 0.0, 1.0)
+	mouse_sensitivity_scale = clampf(float(config.get_value(SECTION, "mouse_sensitivity_scale", mouse_sensitivity_scale)), 0.2, 3.0)
+	stick_sensitivity_scale = clampf(float(config.get_value(SECTION, "stick_sensitivity_scale", stick_sensitivity_scale)), 0.2, 3.0)
+	invert_y = bool(config.get_value(SECTION, "invert_y", invert_y))
+	fullscreen = bool(config.get_value(SECTION, "fullscreen", fullscreen))
+	vsync = bool(config.get_value(SECTION, "vsync", vsync))
+
+func reset_to_defaults() -> void:
+	master_volume = 1.0
+	effects_volume = 1.0
+	dialogue_volume = 1.0
+	ambience_volume = 1.0
+	mouse_sensitivity_scale = 1.0
+	stick_sensitivity_scale = 1.0
+	invert_y = false
+	fullscreen = false
+	vsync = true
+	apply_all()
+	_persist()
+
+func _persist() -> void:
+	save_settings()
+	settings_changed.emit()
+
+func _apply_bus_volume(bus_name: StringName, linear: float) -> void:
+	var index: int = AudioServer.get_bus_index(String(bus_name))
+	if index < 0:
+		return
+	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(linear, 0.0001)))
+
+func _apply_window_mode() -> void:
+	var mode: int = DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	DisplayServer.window_set_mode(mode)
+
+func _apply_vsync() -> void:
+	var mode: int = DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED
+	DisplayServer.window_set_vsync_mode(mode)

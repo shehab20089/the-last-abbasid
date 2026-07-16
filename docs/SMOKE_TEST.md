@@ -128,3 +128,14 @@ Automated: `tests/ui/title_flow_test.tscn`.
 - [ ] Continue is now enabled — it loads the arena with you standing AT the brazier, shortcut door still open, checkpoint lit.
 - [ ] New Game over an existing save asks "Existing progress will be lost" first; No cancels.
 - [ ] Everything above works with keyboard/gamepad only (focus navigation).
+
+### Settings menu
+
+Automated: `tests/ui/settings_test.tscn`.
+
+- [ ] Settings opens from BOTH the title screen and the pause menu; Back returns to the right place.
+- [ ] Mouse sensitivity slider visibly changes camera speed immediately (no restart).
+- [ ] Invert camera Y flips mouse and stick pitch.
+- [ ] Fullscreen toggle switches window mode; VSync toggle applies.
+- [ ] Quit and relaunch: every setting is remembered (stored in settings.cfg, separate from the save).
+- [ ] Volume sliders move the audio buses (audible once sound content lands).

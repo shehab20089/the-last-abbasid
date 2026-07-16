@@ -10,9 +10,10 @@ extends Node3D
 @export_range(1.0, 30.0) var follow_smoothing: float = 14.0
 
 @export_group("Sensitivity")
+## Designer base values; the player's GameSettings scale and invert-Y
+## preference are applied on top (GDD §17.3).
 @export var mouse_sensitivity: float = 0.0025
 @export var stick_sensitivity_degrees: float = 150.0
-@export var invert_y: bool = false
 
 @export_group("Pitch limits")
 @export_range(-89.0, 0.0) var pitch_min_degrees: float = -62.0
@@ -37,9 +38,10 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var y_sign: float = -1.0 if invert_y else 1.0
-		_yaw -= motion.relative.x * mouse_sensitivity
-		_pitch -= motion.relative.y * mouse_sensitivity * y_sign
+		var sensitivity: float = mouse_sensitivity * GameSettings.mouse_sensitivity_scale
+		var y_sign: float = -1.0 if GameSettings.invert_y else 1.0
+		_yaw -= motion.relative.x * sensitivity
+		_pitch -= motion.relative.y * sensitivity * y_sign
 		_clamp_pitch()
 
 func _physics_process(delta: float) -> void:
@@ -56,8 +58,8 @@ func _apply_stick_look(delta: float) -> void:
 	var look: Vector2 = Input.get_vector(&"camera_left", &"camera_right", &"camera_up", &"camera_down")
 	if look == Vector2.ZERO:
 		return
-	var speed: float = deg_to_rad(stick_sensitivity_degrees) * delta
-	var y_sign: float = -1.0 if invert_y else 1.0
+	var speed: float = deg_to_rad(stick_sensitivity_degrees * GameSettings.stick_sensitivity_scale) * delta
+	var y_sign: float = -1.0 if GameSettings.invert_y else 1.0
 	_yaw -= look.x * speed
 	_pitch -= look.y * speed * y_sign
 	_clamp_pitch()
