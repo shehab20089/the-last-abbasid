@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+attack_id = &"captain_followup"
+damage = 20.0
+stamina_cost = 0.0
+guard_damage = 22.0
+stagger_damage = 10.0
+startup_time = 0.38
+active_time = 0.16
+recovery_time = 0.7
+can_be_blocked = true
+can_be_parried = true
+causes_heavy_hit_reaction = false
+forward_motion = 1.8
+hit_stop_seconds = 0.05

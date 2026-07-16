@@ -8,6 +8,9 @@ extends CharacterBody3D
 
 const DAMAGE_FLASH_COLOR: Color = Color(1.0, 0.5, 0.4)
 const TELEGRAPH_COLOR: Color = Color(0.95, 0.55, 0.15)
+## Non-parryable windups warn in a distinct color — one consistent warning
+## language across every enemy (GDD §17.4, §13.2).
+const TELEGRAPH_UNPARRYABLE_COLOR: Color = Color(0.78, 0.12, 0.18)
 const DEAD_COLOR: Color = Color(0.35, 0.33, 0.32)
 const CORPSE_SECONDS: float = 4.0
 
@@ -92,7 +95,10 @@ func distance_to_player() -> float:
 
 ## Nav-agent-driven movement (GDD §12.3). Re-paths only when the target moved
 ## meaningfully, so the agent does not jitter around a moving player.
-func navigate_toward(target_point: Vector3, speed: float, delta: float) -> void:
+## `face_movement` false = strafe: the caller owns facing (combat positioning
+## keeps eyes — and the guard arc — on the player while adjusting the ring).
+func navigate_toward(target_point: Vector3, speed: float, delta: float,
+		face_movement: bool = true) -> void:
 	if _last_nav_target.distance_to(target_point) > 0.8:
 		_last_nav_target = target_point
 		nav_agent.target_position = target_point
@@ -110,7 +116,8 @@ func navigate_toward(target_point: Vector3, speed: float, delta: float) -> void:
 	horizontal = horizontal.move_toward(direction * speed, profile.acceleration * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
-	face_point(global_position + direction, delta)
+	if face_movement:
+		face_point(global_position + direction, delta)
 
 func decelerate(delta: float) -> void:
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
@@ -142,14 +149,31 @@ func attack_ready() -> bool:
 func reset_attack_cooldown() -> void:
 	_attack_cooldown_left = profile.attack_cooldown_seconds
 
-func set_telegraph(active: bool) -> void:
+func set_telegraph(active: bool, parryable: bool = true) -> void:
 	if active:
-		rig.set_tint(TELEGRAPH_COLOR)
+		rig.set_tint(TELEGRAPH_COLOR if parryable else TELEGRAPH_UNPARRYABLE_COLOR)
 	else:
 		rig.clear_tint()
 
 func set_blade_visible(shown: bool) -> void:
 	rig.set_blade_visible(shown)
+
+## Attack-selection seam (§12.4 kept minimal): variants override to score
+## openers by situation. Base enemies always open with their primary.
+func choose_attack(_distance: float) -> AttackData:
+	return profile.attack_set.get_primary() if profile.attack_set != null else null
+
+## Combo-continuation seam: the next attack of the current commit, or null
+## to stop. `depth` counts hits already delivered (opener = 1). Base rule is
+## the §11.3 elite chain: one optional follow-up into the secondary.
+func next_combo_attack(_current: AttackData, depth: int) -> AttackData:
+	if depth != 1 or profile.attack_set == null:
+		return null
+	if not profile.attack_set.has_secondary():
+		return null
+	if randf() >= profile.combo_chance:
+		return null
+	return profile.attack_set.secondary_attack
 
 # --- Reactions (GDD §10.5 step 8) -------------------------------------------
 

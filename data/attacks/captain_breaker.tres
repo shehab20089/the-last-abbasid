@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+attack_id = &"captain_breaker"
+damage = 20.0
+stamina_cost = 0.0
+guard_damage = 60.0
+stagger_damage = 14.0
+startup_time = 1.0
+active_time = 0.22
+recovery_time = 1.1
+can_be_blocked = true
+can_be_parried = false
+causes_heavy_hit_reaction = true
+forward_motion = 1.0
+hit_stop_seconds = 0.08

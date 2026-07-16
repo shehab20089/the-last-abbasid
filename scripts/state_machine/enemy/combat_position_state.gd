@@ -46,6 +46,9 @@ func physics_update(delta: float) -> void:
 		_consider_attack(distance)
 		_consider_secondary(distance)
 
+## Ring movement strafes: facing stays on the player (the state re-aims each
+## frame below), so telegraphs — and a guarding boss's frontal arc (§13.2) —
+## keep pointing at the fight while the body repositions.
 func _hold_ring(radius: float, distance: float, delta: float, orbit: bool) -> void:
 	var player: PlayerController = enemy.get_player()
 	if player == null:
@@ -57,11 +60,12 @@ func _hold_ring(radius: float, distance: float, delta: float, orbit: bool) -> vo
 		to_enemy = Vector3.BACK
 	to_enemy = to_enemy.normalized()
 	if absf(distance - radius) > RING_TOLERANCE:
-		enemy.navigate_toward(player.global_position + to_enemy * radius, enemy.profile.move_speed, delta)
+		enemy.navigate_toward(player.global_position + to_enemy * radius,
+				enemy.profile.move_speed, delta, false)
 	elif orbit:
 		var orbited: Vector3 = to_enemy.rotated(Vector3.UP, ORBIT_ANGLE * enemy.orbit_direction)
 		var orbit_point: Vector3 = player.global_position + orbited * radius
-		enemy.navigate_toward(orbit_point, enemy.profile.move_speed * ORBIT_SPEED_SCALE, delta)
+		enemy.navigate_toward(orbit_point, enemy.profile.move_speed * ORBIT_SPEED_SCALE, delta, false)
 	else:
 		enemy.decelerate(delta)
 
@@ -86,7 +90,7 @@ func _consider_attack(distance: float) -> void:
 		return
 	if not enemy.engagement.request_primary():
 		return
-	var attack: AttackData = enemy.profile.attack_set.get_primary() if enemy.profile.attack_set != null else null
+	var attack: AttackData = enemy.choose_attack(distance)
 	if attack == null:
 		enemy.engagement.release_primary()
 		return

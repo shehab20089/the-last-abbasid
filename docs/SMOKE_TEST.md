@@ -246,3 +246,20 @@ Automated: `tests/narrative/narrative_flow_test.tscn`.
       returns to the title. Continue works normally afterward.
 - [ ] All narrative text is English placeholder — Arabic lines and the language review are a
       later content pass (§21.3, §14.3).
+
+## Milestone 6 (in progress) — The Captain
+
+### Boss actor (automated-only until the arena slice)
+
+Automated: `tests/enemies/captain_boss_test.tscn`. The Captain exists and fights but is not yet
+placed — his arena behind the district's sealed gate, the boss checkpoint, the boss health bar,
+and the real chapter ending arrive with the arena slice. Verified behaviors: a strong guard
+between attacks (frontal hits drain his guard meter instead of health — steel flash on each deny;
+heavy pressure breaks it for a long, punishable stagger), two combo families (quick slash chain
+vs. cleave into the slow BREAKER — blockable but NOT parryable, telegraphed in crimson instead of
+orange), a lunging gap closer when you keep distance, heal punishment at unsafe range, parryable
+openers, and a phase-two escalation below half health (faster decisions, three-hit combos ending
+in an overhead finisher, no health restore).
+
+Also visible everywhere since this slice: enemies holding combat distance now STRAFE — they keep
+facing you while circling or adjusting range instead of turning toward their walking direction.

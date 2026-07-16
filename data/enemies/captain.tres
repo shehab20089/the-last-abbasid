@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyProfile" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_profile.gd" id="1_profile"]
+[ext_resource type="Resource" path="res://data/enemies/captain_attacks_a.tres" id="2_set_a"]
+[ext_resource type="Resource" path="res://data/enemies/captain_attacks_b.tres" id="3_set_b"]
+[ext_resource type="Resource" path="res://data/attacks/captain_advance.tres" id="4_advance"]
+[ext_resource type="Resource" path="res://data/attacks/captain_overhead.tres" id="5_overhead"]
+
+[resource]
+script = ExtResource("1_profile")
+display_name = "The Captain"
+max_health = 340.0
+move_speed = 3.4
+acceleration = 15.0
+rotation_speed = 9.0
+sight_distance = 16.0
+field_of_view_degrees = 130.0
+preferred_distance = 2.4
+attack_set = ExtResource("2_set_a")
+decision_cooldown = 0.2
+engagement_priority = 3.0
+attack_range = 2.2
+attack_cooldown_seconds = 2.0
+sight_memory_seconds = 6.0
+hit_stagger_seconds = 0.3
+parried_stagger_seconds = 1.2
+poise = 22.0
+body_color = Color(0.28, 0.26, 0.3, 1)
+combo_chance = 0.75
+punishes_healing = true
+attack_set_b = ExtResource("3_set_b")
+gap_closer_attack = ExtResource("4_advance")
+phase_two_finisher = ExtResource("5_overhead")
+phase_two_threshold = 0.5
+combo_length = 2
+combo_length_phase_two = 3
+guard_stamina = 70.0
+gap_close_range = 4.5

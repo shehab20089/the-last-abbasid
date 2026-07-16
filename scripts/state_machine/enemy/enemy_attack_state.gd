@@ -2,7 +2,9 @@ extends EnemyState
 ## Enemy attack timeline: telegraph (tint) through startup, hitbox during
 ## active frames, committed recovery. Tracking stops after the first part of
 ## the windup so committed attacks stay honest (GDD §13.5: no unfair
-## tracking after commitment).
+## tracking after commitment). Combos chain through the controller's
+## next_combo_attack seam — every link telegraphs through its own startup,
+## and non-parryable links warn in the distinct color (§17.4).
 
 const PHASE_STARTUP: int = 0
 const PHASE_ACTIVE: int = 1
@@ -12,14 +14,14 @@ var _attack: AttackData = null
 var _phase: int = PHASE_STARTUP
 var _phase_time_left: float = 0.0
 var _startup_total: float = 0.0
-var _is_followup: bool = false
-var _chain_next: bool = false
+var _depth: int = 1
+var _next_attack: AttackData = null
 
 func enter(message: Dictionary = {}) -> void:
 	_attack = message.get("attack") as AttackData
-	_is_followup = bool(message.get("followup", false))
-	_chain_next = false
-	if _is_followup:
+	_depth = int(message.get("depth", 1))
+	_next_attack = null
+	if _depth > 1:
 		# exit() released the token a moment ago (same frame); a combo is
 		# one commit, so re-claim it before anyone else can.
 		enemy.engagement.request_primary()
@@ -30,7 +32,7 @@ func enter(message: Dictionary = {}) -> void:
 	_phase = PHASE_STARTUP
 	_phase_time_left = _attack.startup_time
 	_startup_total = _attack.startup_time
-	enemy.set_telegraph(true)
+	enemy.set_telegraph(true, _attack.can_be_parried)
 	enemy.set_blade_visible(true)
 	var clip: StringName = &"heavy_swing" if _attack.causes_heavy_hit_reaction else &"swing"
 	var total: float = _attack.startup_time + _attack.active_time + _attack.recovery_time
@@ -75,19 +77,16 @@ func _advance_phase() -> void:
 			_phase = PHASE_RECOVERY
 			enemy.weapon_hitbox.end_attack()
 			enemy.set_telegraph(false)
-			# §11.3 elite combo: a primary swing may chain into the secondary
-			# with a shortened recovery gap; the follow-up still telegraphs
-			# through its own startup, so the chain stays readable.
-			_chain_next = not _is_followup \
-					and enemy.profile.attack_set != null \
-					and enemy.profile.attack_set.has_secondary() \
-					and randf() < enemy.profile.combo_chance
-			_phase_time_left = _attack.recovery_time * (0.35 if _chain_next else 1.0)
+			# Chain decision (§11.3 elites, §13.2 boss families): the
+			# controller decides; a chaining link shortens its recovery gap
+			# but the follow-up still telegraphs, so it stays readable.
+			_next_attack = enemy.next_combo_attack(_attack, _depth)
+			_phase_time_left = _attack.recovery_time * (0.35 if _next_attack != null else 1.0)
 		PHASE_RECOVERY:
-			if _chain_next:
+			if _next_attack != null:
 				state_machine.transition_to(&"Attack", {
-					"attack": enemy.profile.attack_set.secondary_attack,
-					"followup": true,
+					"attack": _next_attack,
+					"depth": _depth + 1,
 				})
 				return
 			state_machine.transition_to(&"CombatPosition")

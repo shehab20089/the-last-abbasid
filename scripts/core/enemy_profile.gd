@@ -38,3 +38,22 @@ extends Resource
 ## Attacks through cooldown when the player heals within extended reach
 ## (§11.3: elites punish careless healing).
 @export var punishes_healing: bool = false
+
+@export_group("M6 boss extensions")
+## Second combo family (§13.2 "two main combo families"). Null for the rank
+## and file.
+@export var attack_set_b: AttackSet
+## Opener used beyond gap_close_range (§13.2 gap closer).
+@export var gap_closer_attack: AttackData
+## The one new attack phase two introduces (§13.3), chained as a finisher.
+@export var phase_two_finisher: AttackData
+## Health ratio at which phase two begins. 0 = single-phase enemy.
+@export_range(0.0, 1.0) var phase_two_threshold: float = 0.0
+## Max hits per commit, before and after the phase flip (§13.3 "longer
+## combinations").
+@export var combo_length: int = 2
+@export var combo_length_phase_two: int = 3
+## Guard meter while holding position (§13.2 strong guard). 0 = never
+## guards. Blocked hits drain it by their guard damage; depletion staggers.
+@export var guard_stamina: float = 0.0
+@export var gap_close_range: float = 4.5
