@@ -10,6 +10,7 @@ func enter(_message: Dictionary = {}) -> void:
 	player.defense.reset_flags()
 	player.targeting.clear_target()
 	player.set_shield_visible(false)
+	player.rig.play_action(&"death_fall", 0.9, true)
 
 func physics_update(delta: float) -> void:
 	player.decelerate(delta)

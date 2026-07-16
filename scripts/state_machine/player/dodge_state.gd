@@ -17,9 +17,11 @@ func enter(message: Dictionary = {}) -> void:
 	# Directional dodges turn the body into the dodge; backsteps keep facing.
 	if not is_backstep and not player.targeting.is_locked():
 		player.face_direction(_direction)
+	player.rig.play_action(&"dodge_roll", player.stats.dodge_duration)
 
 func exit() -> void:
 	player.defense.invulnerable = false
+	player.rig.clear_action()
 
 func physics_update(delta: float) -> void:
 	_time += delta

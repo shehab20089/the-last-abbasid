@@ -6,6 +6,10 @@ var _time_left: float = 0.0
 
 func enter(message: Dictionary = {}) -> void:
 	_time_left = float(message.get("duration", 0.35))
+	enemy.rig.play_action(&"flinch", _time_left)
+
+func exit() -> void:
+	enemy.rig.clear_action()
 
 func physics_update(delta: float) -> void:
 	enemy.decelerate(delta)

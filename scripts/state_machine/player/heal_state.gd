@@ -14,6 +14,10 @@ func enter(_message: Dictionary = {}) -> void:
 	if not player.healing.consume_charge():
 		state_machine.transition_to(&"Idle")
 		return
+	player.rig.play_action(&"heal_drink", player.healing.use_duration)
+
+func exit() -> void:
+	player.rig.clear_action()
 
 func physics_update(delta: float) -> void:
 	_time += delta

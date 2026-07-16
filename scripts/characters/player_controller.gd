@@ -16,8 +16,7 @@ extends CharacterBody3D
 @onready var healing: HealingComponent = $Components/HealingComponent
 @onready var combat: PlayerCombat = $Combat/CombatController
 @onready var interaction: InteractionDetector = $InteractionDetector
-@onready var _shield: MeshInstance3D = $VisualRoot/Shield
-@onready var _body_mesh: MeshInstance3D = $VisualRoot/CharacterModel
+@onready var rig: HumanoidRig = $VisualRoot/Rig
 
 const PARRY_FLASH_COLOR: Color = Color(1.0, 0.92, 0.55)
 const DAMAGE_FLASH_COLOR: Color = Color(1.0, 0.45, 0.35)
@@ -27,9 +26,6 @@ const PARRY_TIME_DIP_SECONDS: float = 0.12
 var _camera_rig: CameraRig
 var _last_move_direction: Vector3 = Vector3.FORWARD
 var _spawn_transform: Transform3D
-var _body_material: StandardMaterial3D = null
-var _body_base_color: Color = Color.WHITE
-var _flash_tween: Tween = null
 
 func _ready() -> void:
 	if stats == null:
@@ -39,11 +35,6 @@ func _ready() -> void:
 	if _camera_rig == null:
 		push_warning("PlayerController: camera_rig_path not set; movement falls back to world axes.")
 	_spawn_transform = global_transform
-	var shared_material: StandardMaterial3D = _body_mesh.get_surface_override_material(0) as StandardMaterial3D
-	if shared_material != null:
-		_body_material = shared_material.duplicate() as StandardMaterial3D
-		_body_mesh.set_surface_override_material(0, _body_material)
-		_body_base_color = _body_material.albedo_color
 	receiver.hit_received.connect(_on_hit_received)
 	health.died.connect(_on_died)
 	state_machine.setup(self)
@@ -52,6 +43,7 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	state_machine.physics_update(delta)
 	move_and_slide()
+	rig.update_locomotion(get_horizontal_speed())
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"lock_on"):
@@ -124,11 +116,10 @@ func face_direction(direction: Vector3) -> void:
 		_last_move_direction = direction.normalized()
 
 func set_shield_visible(shown: bool) -> void:
-	if _shield != null:
-		_shield.visible = shown
+	rig.set_shield_visible(shown)
 
 func flash_heal() -> void:
-	_flash_body(HEAL_FLASH_COLOR)
+	rig.flash(HEAL_FLASH_COLOR)
 
 ## Failure-loop respawn (GDD §7.3): at the last checkpoint when one exists,
 ## otherwise at the level spawn. Restores healing charges and resets enemies.
@@ -136,6 +127,7 @@ func respawn() -> void:
 	health.restore_full()
 	stamina.restore_full()
 	healing.restore_charges()
+	rig.clear_action()
 	velocity = Vector3.ZERO
 	if GameSession.has_respawn_point:
 		global_transform = GameSession.checkpoint_respawn_transform
@@ -148,7 +140,7 @@ func _on_hit_received(result: DamageResult) -> void:
 	if health.is_dead:
 		return  # death routing happens in _on_died
 	if result.was_parried:
-		_flash_body(PARRY_FLASH_COLOR)
+		rig.flash(PARRY_FLASH_COLOR)
 		combat.apply_time_dip(PARRY_TIME_DIP_SECONDS)
 		return
 	if result.caused_guard_break:
@@ -157,7 +149,7 @@ func _on_hit_received(result: DamageResult) -> void:
 	if result.was_blocked or result.was_missed:
 		return
 	if result.health_damage > 0.0:
-		_flash_body(DAMAGE_FLASH_COLOR)
+		rig.flash(DAMAGE_FLASH_COLOR)
 		var heavy: bool = result.context != null and result.context.attack != null \
 				and result.context.attack.causes_heavy_hit_reaction
 		var duration: float = stats.heavy_hit_reaction_seconds if heavy else stats.hit_reaction_seconds
@@ -165,12 +157,3 @@ func _on_hit_received(result: DamageResult) -> void:
 
 func _on_died(_context: DamageContext) -> void:
 	state_machine.transition_to(&"Dead")
-
-func _flash_body(color: Color) -> void:
-	if _body_material == null:
-		return
-	if _flash_tween != null and _flash_tween.is_valid():
-		_flash_tween.kill()
-	_body_material.albedo_color = color
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(_body_material, "albedo_color", _body_base_color, 0.25)

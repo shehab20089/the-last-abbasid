@@ -156,3 +156,16 @@ Manual — one 10–15 minute playthrough, the M4 exit criterion:
 - [ ] Quit to title mid-run and Continue: back at the brazier with the world as you left it.
 - [ ] The slice reads clearly in graybox and takes roughly 10–15 minutes as a new player.
 - [ ] Note: quitting while audio plays logs one engine-side "leaked instance" line in the console — known cosmetic teardown quirk, not a gameplay error.
+
+## Milestone 5 (in progress) — Animation foundation
+
+Automated: `tests/animation/rig_animation_test.tscn`.
+
+- [ ] The player is an articulated figure now (head, torso, arms, legs) — legs swing walking, arms counter-swing.
+- [ ] Light attack: arm winds up and cuts, timed exactly to the swing (windup = the dodgeable part).
+- [ ] Heavy attack: two-handed overhead slam, visibly slower.
+- [ ] Block: shield arm raises across the body while held.
+- [ ] Dodge: crouching lean through the roll; heal: hand raised to the face while drinking.
+- [ ] Deaths (yours and enemies') fall backward and hold the pose.
+- [ ] Enemies use the same figure: olive light soldiers, steel-blue armored, orange during windups.
+- [ ] Nothing about combat *timing* changed — only what it looks like.

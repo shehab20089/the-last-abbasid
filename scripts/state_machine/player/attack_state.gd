@@ -29,11 +29,15 @@ func enter(message: Dictionary = {}) -> void:
 	_phase = PHASE_STARTUP
 	_phase_time_left = _attack.startup_time
 	player.combat.set_blade_visible(true)
+	var clip: StringName = &"heavy_swing" if _attack.causes_heavy_hit_reaction else &"swing"
+	var total: float = _attack.startup_time + _attack.active_time + _attack.recovery_time
+	player.rig.play_action(clip, total)
 
 func exit() -> void:
 	player.combat.weapon_hitbox.end_attack()
 	player.combat.set_blade_active(false)
 	player.combat.set_blade_visible(false)
+	player.rig.clear_action()
 	_attack = null
 
 func physics_update(delta: float) -> void:

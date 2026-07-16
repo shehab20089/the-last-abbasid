@@ -21,16 +21,12 @@ const CORPSE_SECONDS: float = 4.0
 @onready var receiver: DamageReceiver = $Components/DamageReceiver
 @onready var engagement: EngagementComponent = $Components/EngagementComponent
 @onready var weapon_hitbox: Hitbox = $WeaponHitbox
+@onready var rig: HumanoidRig = $VisualRoot/Rig
 @onready var _hurtbox: Hurtbox = $Hurtboxes/BodyHurtbox
-@onready var _mesh: MeshInstance3D = $VisualRoot/CharacterModel
-@onready var _blade: MeshInstance3D = $VisualRoot/Blade
 @onready var _debug_label: Label3D = $StateLabel
 
 var home_position: Vector3
 
-var _material: StandardMaterial3D = null
-var _base_color: Color = Color.WHITE
-var _flash_tween: Tween = null
 var _attack_cooldown_left: float = 0.0
 var _poise_damage: float = 0.0
 var _player: PlayerController = null
@@ -51,12 +47,7 @@ func _ready() -> void:
 	# a waypoint located directly above its feet and stands still forever.
 	nav_agent.path_desired_distance = 1.0
 	nav_agent.target_desired_distance = 0.6
-	var shared: StandardMaterial3D = _mesh.get_surface_override_material(0) as StandardMaterial3D
-	if shared != null:
-		_material = shared.duplicate() as StandardMaterial3D
-		_mesh.set_surface_override_material(0, _material)
-		_material.albedo_color = profile.body_color
-		_base_color = profile.body_color
+	rig.set_base_color(profile.body_color)  # §19.2 identity via color grouping
 	receiver.hit_received.connect(_on_hit_received)
 	health.died.connect(_on_died)
 	weapon_hitbox.hit_confirmed.connect(_on_own_attack_result)
@@ -71,6 +62,7 @@ func _physics_process(delta: float) -> void:
 		_attack_cooldown_left -= delta
 	state_machine.physics_update(delta)
 	move_and_slide()
+	rig.update_locomotion(Vector2(velocity.x, velocity.z).length())
 	if show_debug_label:
 		_debug_label.text = String(state_machine.get_current_state_name())
 
@@ -148,13 +140,13 @@ func reset_attack_cooldown() -> void:
 	_attack_cooldown_left = profile.attack_cooldown_seconds
 
 func set_telegraph(active: bool) -> void:
-	if _material != null:
-		_kill_flash()
-		_material.albedo_color = TELEGRAPH_COLOR if active else _base_color
+	if active:
+		rig.set_tint(TELEGRAPH_COLOR)
+	else:
+		rig.clear_tint()
 
 func set_blade_visible(shown: bool) -> void:
-	if _blade != null:
-		_blade.visible = shown
+	rig.set_blade_visible(shown)
 
 # --- Reactions (GDD §10.5 step 8) -------------------------------------------
 
@@ -165,7 +157,7 @@ func _on_hit_received(result: DamageResult) -> void:
 	if health.is_dead:
 		return
 	if result.health_damage > 0.0:
-		_flash(DAMAGE_FLASH_COLOR)
+		rig.flash(DAMAGE_FLASH_COLOR)
 		perception.alert()
 		# Poise (§11.2): armored enemies shrug off light pressure; heavy
 		# stagger damage breaks through immediately.
@@ -189,19 +181,5 @@ func _on_died(_context: DamageContext) -> void:
 	_hurtbox.set_deferred("monitorable", false)
 	set_deferred("collision_layer", 0)
 	weapon_hitbox.end_attack()
-	_kill_flash()
-	if _material != null:
-		_material.albedo_color = DEAD_COLOR
+	rig.set_tint(DEAD_COLOR)
 	state_machine.transition_to(&"Dead")
-
-func _flash(color: Color) -> void:
-	if _material == null:
-		return
-	_kill_flash()
-	_material.albedo_color = color
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(_material, "albedo_color", _base_color, 0.2)
-
-func _kill_flash() -> void:
-	if _flash_tween != null and _flash_tween.is_valid():
-		_flash_tween.kill()

@@ -10,6 +10,10 @@ func enter(message: Dictionary = {}) -> void:
 	_time_left = float(message.get("duration", 0.35))
 	player.defense.reset_flags()
 	player.set_shield_visible(false)
+	player.rig.play_action(&"flinch", _time_left)
+
+func exit() -> void:
+	player.rig.clear_action()
 
 func physics_update(delta: float) -> void:
 	player.decelerate(delta)

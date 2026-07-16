@@ -11,11 +11,13 @@ func enter(_message: Dictionary = {}) -> void:
 	player.defense.parry_window = true
 	_parry_time_left = player.stats.parry_window_seconds
 	player.set_shield_visible(true)
+	player.rig.play_action(&"block_pose")
 
 func exit() -> void:
 	player.defense.blocking = false
 	player.defense.parry_window = false
 	player.set_shield_visible(false)
+	player.rig.clear_action()
 
 func physics_update(delta: float) -> void:
 	if _parry_time_left > 0.0:

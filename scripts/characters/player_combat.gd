@@ -4,7 +4,6 @@ extends Node
 ## hitbox, placeholder swing feedback (blade visual), and hit stop (§10.6).
 ## The Attack state drives the timeline; this node owns data and effects.
 
-const BLADE_ACTIVE_COLOR: Color = Color(1.0, 0.95, 0.72)
 const HIT_STOP_TIME_SCALE: float = 0.05
 
 @export var light_attack_1: AttackData
@@ -12,14 +11,12 @@ const HIT_STOP_TIME_SCALE: float = 0.05
 @export var heavy_attack: AttackData
 @export var weapon_hitbox_path: NodePath
 @export var stamina_path: NodePath
-@export var blade_path: NodePath
+@export var rig_path: NodePath
 
 var weapon_hitbox: Hitbox = null
 
 var _stamina: StaminaComponent = null
-var _blade: MeshInstance3D = null
-var _blade_material: StandardMaterial3D = null
-var _blade_base_color: Color = Color.WHITE
+var _rig: HumanoidRig = null
 var _light_chain: Array[AttackData] = []
 
 func _ready() -> void:
@@ -31,13 +28,9 @@ func _ready() -> void:
 	_stamina = get_node_or_null(stamina_path) as StaminaComponent
 	if _stamina == null:
 		push_error("PlayerCombat: stamina_path must point at a StaminaComponent.")
-	_blade = get_node_or_null(blade_path) as MeshInstance3D
-	if _blade == null:
-		push_warning("PlayerCombat: blade_path not set; swing feedback disabled.")
-	else:
-		_blade_material = _blade.get_surface_override_material(0) as StandardMaterial3D
-		if _blade_material != null:
-			_blade_base_color = _blade_material.albedo_color
+	_rig = get_node_or_null(rig_path) as HumanoidRig
+	if _rig == null:
+		push_warning("PlayerCombat: rig_path not set; swing feedback disabled.")
 	if light_attack_1 == null:
 		push_error("PlayerCombat: light_attack_1 AttackData is missing (combat data).")
 	if heavy_attack == null:
@@ -58,12 +51,12 @@ func try_spend_for(attack: AttackData) -> bool:
 	return _stamina != null and _stamina.try_spend(attack.stamina_cost)
 
 func set_blade_visible(shown: bool) -> void:
-	if _blade != null:
-		_blade.visible = shown
+	if _rig != null:
+		_rig.set_blade_visible(shown)
 
 func set_blade_active(active: bool) -> void:
-	if _blade_material != null:
-		_blade_material.albedo_color = BLADE_ACTIVE_COLOR if active else _blade_base_color
+	if _rig != null:
+		_rig.set_blade_active(active)
 
 func _on_hit_confirmed(result: DamageResult, _hurtbox: Hurtbox) -> void:
 	var attack: AttackData = result.context.attack if result.context != null else null

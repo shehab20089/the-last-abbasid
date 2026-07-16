@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/enemy_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scripts/state_machine/actor_state_machine.gd" id="2_sm"]
@@ -15,28 +15,7 @@
 [ext_resource type="Script" path="res://scripts/components/damage_receiver.gd" id="13_receiver"]
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="14_hurtbox"]
 [ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="15_hitbox"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.35
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
-albedo_color = Color(0.45, 0.47, 0.35, 1)
-roughness = 0.85
-
-[sub_resource type="BoxMesh" id="BoxMesh_marker"]
-size = Vector3(0.16, 0.16, 0.34)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_marker"]
-albedo_color = Color(0.2, 0.2, 0.2, 1)
-roughness = 0.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_blade"]
-size = Vector3(0.1, 0.1, 0.9)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blade"]
-albedo_color = Color(0.6, 0.6, 0.62, 1)
-roughness = 0.4
+[ext_resource type="PackedScene" path="res://scenes/characters/shared/humanoid_rig.tscn" id="16_rig"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -56,21 +35,7 @@ script = ExtResource("1_ctrl")
 
 [node name="VisualRoot" type="Node3D" parent="."]
 
-[node name="CharacterModel" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_body")
-surface_material_override/0 = SubResource("StandardMaterial3D_body")
-
-[node name="FacingMarker" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.38)
-mesh = SubResource("BoxMesh_marker")
-surface_material_override/0 = SubResource("StandardMaterial3D_marker")
-
-[node name="Blade" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.1, -0.45)
-visible = false
-mesh = SubResource("BoxMesh_blade")
-surface_material_override/0 = SubResource("StandardMaterial3D_blade")
+[node name="Rig" parent="VisualRoot" instance=ExtResource("16_rig")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

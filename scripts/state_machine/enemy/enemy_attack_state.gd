@@ -24,12 +24,16 @@ func enter(message: Dictionary = {}) -> void:
 	_startup_total = _attack.startup_time
 	enemy.set_telegraph(true)
 	enemy.set_blade_visible(true)
+	var clip: StringName = &"heavy_swing" if _attack.causes_heavy_hit_reaction else &"swing"
+	var total: float = _attack.startup_time + _attack.active_time + _attack.recovery_time
+	enemy.rig.play_action(clip, total)
 
 func exit() -> void:
 	enemy.weapon_hitbox.end_attack()
 	enemy.set_telegraph(false)
 	enemy.set_blade_visible(false)
 	enemy.reset_attack_cooldown()
+	enemy.rig.clear_action()
 	_attack = null
 
 func physics_update(delta: float) -> void:
