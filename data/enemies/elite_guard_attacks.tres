@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AttackSet" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_set.gd" id="1_set"]
+[ext_resource type="Resource" path="res://data/attacks/elite_slash.tres" id="2_slash"]
+[ext_resource type="Resource" path="res://data/attacks/elite_followup.tres" id="3_followup"]
+
+[resource]
+script = ExtResource("1_set")
+primary_attack = ExtResource("2_slash")
+secondary_attack = ExtResource("3_followup")

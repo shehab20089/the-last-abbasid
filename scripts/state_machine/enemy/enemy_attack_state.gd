@@ -12,9 +12,13 @@ var _attack: AttackData = null
 var _phase: int = PHASE_STARTUP
 var _phase_time_left: float = 0.0
 var _startup_total: float = 0.0
+var _is_followup: bool = false
+var _chain_next: bool = false
 
 func enter(message: Dictionary = {}) -> void:
 	_attack = message.get("attack") as AttackData
+	_is_followup = bool(message.get("followup", false))
+	_chain_next = false
 	if _attack == null:
 		push_error("EnemyAttackState: entered without attack data.")
 		state_machine.transition_to(&"CombatPosition")
@@ -63,8 +67,21 @@ func _advance_phase() -> void:
 			enemy.weapon_hitbox.begin_attack(_attack, enemy)
 		PHASE_ACTIVE:
 			_phase = PHASE_RECOVERY
-			_phase_time_left = _attack.recovery_time
 			enemy.weapon_hitbox.end_attack()
 			enemy.set_telegraph(false)
+			# §11.3 elite combo: a primary swing may chain into the secondary
+			# with a shortened recovery gap; the follow-up still telegraphs
+			# through its own startup, so the chain stays readable.
+			_chain_next = not _is_followup \
+					and enemy.profile.attack_set != null \
+					and enemy.profile.attack_set.has_secondary() \
+					and randf() < enemy.profile.combo_chance
+			_phase_time_left = _attack.recovery_time * (0.35 if _chain_next else 1.0)
 		PHASE_RECOVERY:
+			if _chain_next:
+				state_machine.transition_to(&"Attack", {
+					"attack": enemy.profile.attack_set.secondary_attack,
+					"followup": true,
+				})
+				return
 			state_machine.transition_to(&"CombatPosition")

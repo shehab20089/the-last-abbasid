@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyProfile" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_profile.gd" id="1_profile"]
+[ext_resource type="Resource" path="res://data/enemies/elite_guard_attacks.tres" id="2_attacks"]
+
+[resource]
+script = ExtResource("1_profile")
+display_name = "Elite Guard"
+max_health = 90.0
+move_speed = 3.8
+acceleration = 16.0
+rotation_speed = 10.0
+sight_distance = 13.0
+field_of_view_degrees = 120.0
+preferred_distance = 2.0
+attack_set = ExtResource("2_attacks")
+decision_cooldown = 0.15
+engagement_priority = 2.0
+attack_range = 2.2
+attack_cooldown_seconds = 1.8
+sight_memory_seconds = 4.5
+hit_stagger_seconds = 0.3
+parried_stagger_seconds = 1.0
+poise = 6.0
+body_color = Color(0.45, 0.2, 0.22, 1)
+combo_chance = 1.0
+punishes_healing = true

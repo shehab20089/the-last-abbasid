@@ -44,9 +44,15 @@ func _hold_ring(distance: float, delta: float) -> void:
 	enemy.navigate_toward(ring_point, enemy.profile.move_speed, delta)
 
 func _consider_attack(distance: float) -> void:
-	if not enemy.attack_ready():
+	# §11.3: elites punish careless healing — the drink overrides the attack
+	# cooldown and extends commit range (the lunge covers the distance).
+	var player: PlayerController = enemy.get_player()
+	var punishing_heal: bool = enemy.profile.punishes_healing and player != null \
+			and player.state_machine.get_current_state_name() == &"Heal"
+	if not enemy.attack_ready() and not punishing_heal:
 		return
-	if distance > enemy.profile.attack_range:
+	var reach: float = enemy.profile.attack_range * (1.75 if punishing_heal else 1.0)
+	if distance > reach:
 		return
 	if not enemy.perception.is_target_visible:
 		return

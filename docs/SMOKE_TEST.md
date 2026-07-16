@@ -169,3 +169,11 @@ Automated: `tests/animation/rig_animation_test.tscn`.
 - [ ] Deaths (yours and enemies') fall backward and hold the pose.
 - [ ] Enemies use the same figure: olive light soldiers, steel-blue armored, orange during windups.
 - [ ] Nothing about combat *timing* changed — only what it looks like.
+
+### Elite guard (automated-only until the district)
+
+Automated: `tests/enemies/elite_guard_test.tscn`. The crimson elite is deliberately not placed in any
+level yet (§11.3 "limited use so the enemy remains meaningful") — it debuts in the district graybox.
+Its verified behaviors: two-hit combo with a readable follow-up telegraph, healing punished through
+its cooldown at lunge range, mid-tier poise (second light hit staggers), and a shorter parry-punish
+window (~1.0 s vs 1.6 s) than rank-and-file soldiers.

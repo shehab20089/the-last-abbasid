@@ -31,3 +31,10 @@ extends Resource
 ## Placeholder visual identity per §19.2 (cloth color grouping) until real
 ## models land.
 @export var body_color: Color = Color(0.45, 0.47, 0.35)
+
+@export_group("M5 extensions")
+## Chance the primary attack chains into the secondary (§11.3 elite combo).
+@export_range(0.0, 1.0) var combo_chance: float = 0.0
+## Attacks through cooldown when the player heals within extended reach
+## (§11.3: elites punish careless healing).
+@export var punishes_healing: bool = false
