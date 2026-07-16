@@ -32,6 +32,7 @@ var _material: StandardMaterial3D = null
 var _base_color: Color = Color.WHITE
 var _flash_tween: Tween = null
 var _attack_cooldown_left: float = 0.0
+var _poise_damage: float = 0.0
 var _player: PlayerController = null
 var _last_nav_target: Vector3 = Vector3(1e9, 0.0, 0.0)
 
@@ -54,7 +55,8 @@ func _ready() -> void:
 	if shared != null:
 		_material = shared.duplicate() as StandardMaterial3D
 		_mesh.set_surface_override_material(0, _material)
-		_base_color = _material.albedo_color
+		_material.albedo_color = profile.body_color
+		_base_color = profile.body_color
 	receiver.hit_received.connect(_on_hit_received)
 	health.died.connect(_on_died)
 	weapon_hitbox.hit_confirmed.connect(_on_own_attack_result)
@@ -156,13 +158,24 @@ func set_blade_visible(shown: bool) -> void:
 
 # --- Reactions (GDD §10.5 step 8) -------------------------------------------
 
+func reset_poise() -> void:
+	_poise_damage = 0.0
+
 func _on_hit_received(result: DamageResult) -> void:
 	if health.is_dead:
 		return
 	if result.health_damage > 0.0:
 		_flash(DAMAGE_FLASH_COLOR)
 		perception.alert()
-		state_machine.transition_to(&"Stagger", {"duration": profile.hit_stagger_seconds})
+		# Poise (§11.2): armored enemies shrug off light pressure; heavy
+		# stagger damage breaks through immediately.
+		var stagger_damage: float = 999.0
+		if result.context != null and result.context.attack != null:
+			stagger_damage = result.context.attack.stagger_damage
+		_poise_damage += stagger_damage
+		if _poise_damage >= profile.poise:
+			_poise_damage = 0.0
+			state_machine.transition_to(&"Stagger", {"duration": profile.hit_stagger_seconds})
 
 ## Attacker-side outcome: our swing got parried -> long punish stagger (§10.2).
 func _on_own_attack_result(result: DamageResult, _hurtbox_hit: Hurtbox) -> void:

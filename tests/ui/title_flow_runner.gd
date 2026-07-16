@@ -2,12 +2,16 @@ extends Node
 ## The actual title-flow test logic. Lives directly under the tree root so
 ## it survives change_scene_to_file (which frees the current scene). Spawned
 ## by title_flow_test.gd.
-## Covers GDD §17.2 + §25.3: continue gated on a valid save, new game
-## creates fresh state, return-to-title confirmation, and continue spawning
-## the player at the saved checkpoint with world flags applied.
+## Covers GDD §17.2 + §25.3 against the REAL gameplay scene (the courtyard
+## slice): continue gated on a valid save, new game creates fresh state,
+## return-to-title confirmation, and continue spawning the player at the
+## saved checkpoint with world flags applied.
 
-const CHECKPOINT_RESPAWN: Vector3 = Vector3(5, 0.05, 11.2)
-const ARENA_SPAWN: Vector3 = Vector3(0, 0.05, 8)
+const GAMEPLAY_SCENE_NAME: String = "CourtyardSlice"
+const LEVEL_SPAWN: Vector3 = Vector3(14, 0.05, 15)
+const CHECKPOINT_RESPAWN: Vector3 = Vector3(10, 0.05, 14.7)
+const CHECKPOINT_STAND: Vector3 = Vector3(10, 0.05, 14.3)
+const DOOR_STAND: Vector3 = Vector3(10, 0.05, 5.3)
 
 var _failures: int = 0
 
@@ -32,25 +36,25 @@ func _test_sequence() -> void:
 
 	# --- New game: fresh state, spawns at the level start.
 	(title.get_node("%NewGameButton") as Button).pressed.emit()
-	await _wait(1.0)
-	var arena: Node = get_tree().current_scene
-	_check(arena != null and arena.name == "MovementArena", "new game enters gameplay")
+	await _wait(1.2)
+	var level: Node = get_tree().current_scene
+	_check(level != null and level.name == GAMEPLAY_SCENE_NAME, "new game enters the courtyard slice")
 	_check(GameSession.checkpoint_id == &"" and not GameSession.has_respawn_point,
 			"new game starts with fresh session state")
 	var player: PlayerController = get_tree().get_first_node_in_group(&"player") as PlayerController
-	_check(player != null and player.global_position.distance_to(ARENA_SPAWN) < 1.5,
+	_check(player != null and player.global_position.distance_to(LEVEL_SPAWN) < 1.5,
 			"new game spawns at the level start")
-	var door: ShortcutDoor = arena.get_node("AlleyShortcutDoor") as ShortcutDoor
+	var door: ShortcutDoor = level.get_node("CourtyardShortcutDoor") as ShortcutDoor
 	_check(door != null and not door.is_open, "new game world starts with the door closed")
 
 	# --- Make progress: rest at the checkpoint, open the shortcut.
-	player.global_position = Vector3(5, 0.05, 10.6)
+	player.global_position = CHECKPOINT_STAND
 	await _wait(0.25)
 	_tap(&"interact")
 	await _wait(0.4)
-	_check(GameSession.checkpoint_id == &"arena_checkpoint" and SaveManager.has_save(),
+	_check(GameSession.checkpoint_id == &"courtyard_entry" and SaveManager.has_save(),
 			"rested and saved")
-	player.global_position = Vector3(13.4, 0.05, 7.15)
+	player.global_position = DOOR_STAND
 	await _wait(0.25)
 	_tap(&"interact")
 	await _wait(0.3)
@@ -60,7 +64,7 @@ func _test_sequence() -> void:
 	_tap(&"pause")
 	await _wait(0.25)
 	_check(GameSession.is_paused, "paused from gameplay")
-	var menu: CanvasLayer = arena.get_node("PauseMenu") as CanvasLayer
+	var menu: CanvasLayer = level.get_node("PauseMenu") as CanvasLayer
 	(menu.get_node("%ReturnToTitleButton") as Button).pressed.emit()
 	await _wait(0.1)
 	var confirm_panel: PanelContainer = menu.get_node("%ConfirmPanel") as PanelContainer
@@ -75,17 +79,17 @@ func _test_sequence() -> void:
 	continue_button = title.get_node("%ContinueButton") as Button
 	_check(continue_button != null and not continue_button.disabled, "continue enabled with a valid save")
 	continue_button.pressed.emit()
-	await _wait(1.2)
-	arena = get_tree().current_scene
-	_check(arena != null and arena.name == "MovementArena", "continue enters gameplay")
+	await _wait(1.4)
+	level = get_tree().current_scene
+	_check(level != null and level.name == GAMEPLAY_SCENE_NAME, "continue enters the courtyard slice")
 	player = get_tree().get_first_node_in_group(&"player") as PlayerController
 	var at_checkpoint: bool = player != null \
 			and player.global_position.distance_to(CHECKPOINT_RESPAWN) < 1.6 \
-			and player.global_position.distance_to(ARENA_SPAWN) > 3.0
+			and player.global_position.distance_to(LEVEL_SPAWN) > 3.0
 	_check(at_checkpoint, "continue spawns the player at the saved checkpoint")
-	_check(GameSession.checkpoint_id == &"arena_checkpoint" and GameSession.has_respawn_point,
+	_check(GameSession.checkpoint_id == &"courtyard_entry" and GameSession.has_respawn_point,
 			"continue restored the checkpoint state")
-	door = arena.get_node("AlleyShortcutDoor") as ShortcutDoor
+	door = level.get_node("CourtyardShortcutDoor") as ShortcutDoor
 	_check(door != null and door.is_open, "continue re-applied world flags (door open)")
 
 func _tap(action: StringName) -> void:

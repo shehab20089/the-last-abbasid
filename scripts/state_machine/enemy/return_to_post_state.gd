@@ -15,6 +15,7 @@ func physics_update(delta: float) -> void:
 	if offset.length() <= 0.6:
 		enemy.decelerate(delta)
 		enemy.health.restore_full()
+		enemy.reset_poise()
 		state_machine.transition_to(&"Guard")
 		return
 	enemy.navigate_toward(enemy.home_position, enemy.profile.move_speed * 0.8, delta)

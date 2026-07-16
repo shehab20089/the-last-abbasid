@@ -23,3 +23,11 @@ extends Resource
 @export var hit_stagger_seconds: float = 0.35
 ## Punish window after this enemy's attack is parried (GDD §10.2).
 @export var parried_stagger_seconds: float = 1.6
+
+@export_group("M4 extensions")
+## Accumulated stagger damage needed before a hit reaction plays (§11.2
+## armored soldiers have poise). 0 = staggers on every hit (light soldier).
+@export var poise: float = 0.0
+## Placeholder visual identity per §19.2 (cloth color grouping) until real
+## models land.
+@export var body_color: Color = Color(0.45, 0.47, 0.35)

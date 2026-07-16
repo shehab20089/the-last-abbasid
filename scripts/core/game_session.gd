@@ -12,7 +12,7 @@ signal enemy_reset_requested
 
 const TITLE_SCENE: String = "res://scenes/ui/title_screen.tscn"
 ## A chapter routing table replaces this when real chapters exist (M5).
-const SANDBOX_GAMEPLAY_SCENE: String = "res://scenes/levels/test_levels/movement_arena.tscn"
+const GAMEPLAY_SCENE: String = "res://scenes/levels/chapter_01/courtyard_slice.tscn"
 
 var is_paused: bool = false
 
@@ -45,7 +45,7 @@ func toggle_paused() -> void:
 func start_new_game() -> void:
 	reset_session_state()
 	SaveManager.delete_save()
-	SceneRouter.change_scene(SANDBOX_GAMEPLAY_SCENE)
+	SceneRouter.change_scene(GAMEPLAY_SCENE)
 
 ## Returns false when no valid save exists (§25.3: continue appears only
 ## with a valid save — the title screen also gates the button).
@@ -55,7 +55,7 @@ func continue_from_save() -> bool:
 		return false
 	reset_session_state()
 	apply_save_data(data)
-	SceneRouter.change_scene(SANDBOX_GAMEPLAY_SCENE, true)
+	SceneRouter.change_scene(GAMEPLAY_SCENE, true)
 	return true
 
 func return_to_title() -> void:

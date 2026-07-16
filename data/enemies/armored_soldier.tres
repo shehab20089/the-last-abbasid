@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyProfile" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_profile.gd" id="1_profile"]
+[ext_resource type="Resource" path="res://data/enemies/armored_soldier_attacks.tres" id="2_attacks"]
+
+[resource]
+script = ExtResource("1_profile")
+display_name = "Armored Soldier"
+max_health = 120.0
+move_speed = 2.3
+acceleration = 10.0
+rotation_speed = 7.0
+sight_distance = 11.0
+field_of_view_degrees = 100.0
+preferred_distance = 1.8
+attack_set = ExtResource("2_attacks")
+decision_cooldown = 0.3
+engagement_priority = 1.5
+attack_range = 2.1
+attack_cooldown_seconds = 3.0
+sight_memory_seconds = 4.0
+hit_stagger_seconds = 0.4
+parried_stagger_seconds = 2.0
+poise = 12.0
+body_color = Color(0.42, 0.45, 0.52, 1)

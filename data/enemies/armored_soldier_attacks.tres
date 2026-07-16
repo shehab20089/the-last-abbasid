@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="AttackSet" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_set.gd" id="1_set"]
+[ext_resource type="Resource" path="res://data/attacks/armored_cleave.tres" id="2_cleave"]
+
+[resource]
+script = ExtResource("1_set")
+primary_attack = ExtResource("2_cleave")

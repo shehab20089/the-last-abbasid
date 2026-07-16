@@ -7,6 +7,9 @@ extends Node3D
 @export var enemy_scene: PackedScene
 @export var respawn_delay: float = 5.0
 @export var auto_spawn: bool = true
+## Test arenas respawn on a timer; real levels leave the slain down until a
+## checkpoint rest or player respawn resets the region (GDD §7.3, §14.4).
+@export var respawn_on_timer: bool = true
 
 var _current: EnemyController = null
 
@@ -33,7 +36,8 @@ func _spawn() -> void:
 	_current = enemy
 
 func _on_enemy_died(_context: DamageContext) -> void:
-	get_tree().create_timer(respawn_delay).timeout.connect(_spawn, CONNECT_ONE_SHOT)
+	if respawn_on_timer:
+		get_tree().create_timer(respawn_delay).timeout.connect(_spawn, CONNECT_ONE_SHOT)
 
 ## Checkpoint rest / player respawn resets transient enemies (GDD §7.3,
 ## §14.4): replace whatever exists with a fresh soldier at the post.

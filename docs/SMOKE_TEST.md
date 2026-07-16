@@ -139,3 +139,20 @@ Automated: `tests/ui/settings_test.tscn`.
 - [ ] Fullscreen toggle switches window mode; VSync toggle applies.
 - [ ] Quit and relaunch: every setting is remembered (stored in settings.cfg, separate from the save).
 - [ ] Volume sliders move the audio buses (audible once sound content lands).
+
+### Courtyard vertical slice (the M4 playthrough)
+
+Automated: `tests/levels/courtyard_slice_test.tscn` (the title-flow suite also runs against this level).
+
+Manual — one 10–15 minute playthrough, the M4 exit criterion:
+
+- [ ] New Game drops you in the entry plaza at dusk: fountain landmark, drifting dust, quiet wind, embers at the brazier.
+- [ ] Rest at the brazier, then follow the south corridor west and turn north into the market lane.
+- [ ] Two light soldiers guard the market — fight them between the stalls (watch the engagement token: one commits at a time).
+- [ ] North into the inner courtyard: the column row, the gate landmark, and the blue-gray armored soldier.
+- [ ] The armored soldier shrugs off single light hits (poise), staggers to heavy hits or sustained pressure, and its cleave hurts — blocked, it chews big stamina; unblocked, it causes the long flinch.
+- [ ] Open the shortcut door in the east passage — the loop back to the checkpoint plaza.
+- [ ] Die on purpose: you respawn at the brazier, enemies reset, the shortcut stays open.
+- [ ] Quit to title mid-run and Continue: back at the brazier with the world as you left it.
+- [ ] The slice reads clearly in graybox and takes roughly 10–15 minutes as a new player.
+- [ ] Note: quitting while audio plays logs one engine-side "leaked instance" line in the console — known cosmetic teardown quirk, not a gameplay error.
