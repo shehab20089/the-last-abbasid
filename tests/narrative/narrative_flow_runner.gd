@@ -81,27 +81,32 @@ func _test_sequence() -> void:
 	var fragment: Area3D = level.get_node_or_null("FragmentRooftop") as Area3D
 	_check(fragment != null and not fragment.visible, "collected fragment leaves the world")
 
-	# --- The sealed gate: hint only while the elite lives.
+	# --- The sealed gate: hint only while the elite lives (Beat 5).
+	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
+	var gate_ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			Vector3(-2, 1.5, -29), Vector3(-2, 1.5, -33), 1)
 	player.global_position = GATE_STAND
 	await _wait(0.3)
 	_tap(&"interact")
 	await _wait(0.5)
 	_check(get_tree().current_scene != null and get_tree().current_scene.name == DISTRICT_NAME \
-			and not GameSession.get_world_flag(&"chapter_one_route_held"),
+			and not GameSession.get_world_flag(&"captain_gate_open"),
 			"gate only hints while the elite lives")
+	_check(not space.intersect_ray(gate_ray).is_empty(), "the seal physically blocks the arena")
 
-	# --- Fell the elite; the gate now plays the chapter ending.
+	# --- Fell the elite; examining now unseals the gate.
 	var elite: EnemyController = null
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: EnemyController = node as EnemyController
-		if enemy != null and enemy.profile.punishes_healing:
+		if enemy != null and enemy.profile.punishes_healing \
+				and enemy.profile.phase_two_threshold <= 0.0:
 			elite = enemy
 			break
-	_check(elite != null, "elite located for the ending")
+	_check(elite != null, "elite located at the gate")
 	if elite != null:
 		elite.health.take_damage(999.0)
 	await _wait(0.6)
-	var ended: bool = false
+	var opened_gate: bool = false
 	for _attempt: int in range(5):
 		player.health.restore_full()
 		player.stamina.restore_full()
@@ -110,18 +115,40 @@ func _test_sequence() -> void:
 			return player.state_machine.get_current_state_name() == &"Idle")
 		if idle_ok:
 			_tap(&"interact")
-		ended = await _poll(2.0, func() -> bool:
-			return GameSession.get_world_flag(&"chapter_one_route_held"))
-		if ended:
+		opened_gate = await _poll(2.0, func() -> bool:
+			return GameSession.get_world_flag(&"captain_gate_open"))
+		if opened_gate:
 			break
-	_check(ended, "gate examine plays the chapter ending once the elite falls")
-	var on_title: bool = await _poll(9.0, func() -> bool:
+	_check(opened_gate, "examining after the elite falls unseals the gate")
+	await _wait(1.8)  # slab sink, deferred collision clear, navmesh rebake
+	_check(space.intersect_ray(gate_ray).is_empty(), "the opened gate clears the way in")
+
+	# --- The arena: boss bar on entry, Beat 6 ending on the Captain's death.
+	player.global_position = Vector3(-2, 0.05, -32.7)
+	await _wait(0.4)
+	var boss: CaptainController = null
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var candidate: CaptainController = node as CaptainController
+		if candidate != null:
+			boss = candidate
+			break
+	_check(boss != null, "the Captain waits in the arena")
+	var boss_box: Control = hud.get_node("%BossBox") as Control if hud != null else null
+	_check(boss_box != null and boss_box.visible, "boss health bar raises on arena entry")
+	if boss != null:
+		boss.health.take_damage(9999.0)
+	var defeated: bool = await _poll(2.0, func() -> bool:
+		return GameSession.get_world_flag(&"captain_defeated"))
+	_check(defeated, "the Captain's defeat is recorded")
+	_check(boss_box != null and not boss_box.visible, "boss bar clears on the Captain's death")
+	var on_title: bool = await _poll(14.0, func() -> bool:
 		return get_tree().current_scene != null and get_tree().current_scene.name == "TitleScreen")
-	_check(on_title, "chapter ending returns to the title")
+	_check(on_title, "the chapter ending returns to the title (Beat 6)")
 	var reloaded: Dictionary = SaveManager.load_game()
 	var flags: Variant = reloaded.get("world_flags", {})
-	_check(flags is Dictionary and bool((flags as Dictionary).get("chapter_one_route_held", false)),
-			"ending flag persisted to the save")
+	_check(flags is Dictionary and bool((flags as Dictionary).get("captain_defeated", false)) \
+			and bool((flags as Dictionary).get("captain_gate_open", false)),
+			"gate and defeat flags persisted to the save")
 
 func _talk(player: PlayerController, stand: Vector3, flag: StringName) -> bool:
 	for _attempt: int in range(6):

@@ -18,6 +18,11 @@ const SUBTITLE_PER_CHAR_SECONDS: float = 0.045
 @onready var _charge_pips: HBoxContainer = %ChargePips
 @onready var _subtitle_label: Label = %SubtitleLabel
 @onready var _objective_label: Label = %ObjectiveLabel
+@onready var _boss_box: VBoxContainer = %BossBox
+@onready var _boss_name: Label = %BossName
+@onready var _boss_bar: ProgressBar = %BossBar
+
+var _boss_health: HealthComponent = null
 
 ## Generation counters cancel a running sequence when a newer push arrives.
 var _subtitle_generation: int = 0
@@ -62,6 +67,27 @@ func show_objective(text: String) -> void:
 	await get_tree().create_timer(OBJECTIVE_SECONDS).timeout
 	if generation == _objective_generation:
 		_objective_label.visible = false
+
+## Boss health bar (§17.1: shown only while a boss encounter is active).
+func show_boss_bar(display_name: String, boss_health: HealthComponent) -> void:
+	hide_boss_bar()
+	_boss_health = boss_health
+	_boss_name.text = display_name
+	_boss_bar.max_value = boss_health.max_health
+	_boss_bar.value = boss_health.current_health
+	boss_health.health_changed.connect(_on_boss_health_changed)
+	_boss_box.visible = true
+
+func hide_boss_bar() -> void:
+	if _boss_health != null and is_instance_valid(_boss_health) \
+			and _boss_health.health_changed.is_connected(_on_boss_health_changed):
+		_boss_health.health_changed.disconnect(_on_boss_health_changed)
+	_boss_health = null
+	_boss_box.visible = false
+
+func _on_boss_health_changed(current: float, maximum: float) -> void:
+	_boss_bar.max_value = maximum
+	_boss_bar.value = current
 
 ## Healing charge pips (§17.1).
 func _on_charges_changed(current: int, maximum: int) -> void:

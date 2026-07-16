@@ -15,6 +15,7 @@ const COURTYARD_STAND: Vector3 = Vector3(-6, 0.05, 15.8)
 const COURTYARD_RESPAWN: Vector3 = Vector3(-6, 0.05, 16.2)
 const BURNED_APPROACH: Vector3 = Vector3(-10, 0.05, -8)
 const ELITE_POST: Vector3 = Vector3(-2, 0.05, -24)
+const BOSS_POST: Vector3 = Vector3(-2, 0.05, -45)
 const ARCHIVE_INTERIOR: Vector3 = Vector3(12, 0.05, -7)
 const BEHIND_SEAL: Vector3 = Vector3(-2, 0.05, -33.5)
 const DOOR_STAND: Vector3 = Vector3(18.8, 0.05, -7)
@@ -52,23 +53,30 @@ func _test_sequence(level: Node) -> void:
 	_check(level.get_node_or_null("ArchiveShortcutDoor") != null, "archive shortcut door present")
 	_check(level.get_node_or_null("Geometry/ArenaSeal") != null \
 			and level.get_node_or_null("SealLabel") != null,
-			"the captain's arena gate is sealed and labeled (M6 seam)")
+			"the captain's arena gate starts sealed and labeled")
+	_check(level.get_node_or_null("CaptainSpawner") != null \
+			and level.get_node_or_null("CaptainArenaDirector") != null,
+			"the boss arena is staffed and directed (13.4)")
 	_check(level.get_node_or_null("PauseMenu") != null \
 			and level.get_node_or_null("PlayerHud") != null, "UI layers present")
 	_check(level.get_node_or_null("WindAmbience") != null \
 			and level.get_node_or_null("DustBurned") != null, "temporary ambience and effects present")
 
-	# --- Full roster (§11.1-11.3): five light, one armored, exactly one elite.
+	# --- Full roster (§11.1-11.3, §13): five light, one armored, one elite,
+	# and the Captain behind the sealed gate.
 	var enemies: Array[Node] = get_tree().get_nodes_in_group(&"enemies")
-	_check(enemies.size() == 7, "seven enemies spawned (%d)" % enemies.size())
+	_check(enemies.size() == 8, "eight enemies spawned (%d)" % enemies.size())
 	var lights: int = 0
 	var armored_count: int = 0
 	var elites: Array[EnemyController] = []
+	var bosses: Array[EnemyController] = []
 	for node: Node in enemies:
 		var enemy: EnemyController = node as EnemyController
 		if enemy == null:
 			continue
-		if enemy.profile.punishes_healing:
+		if enemy.profile.phase_two_threshold > 0.0:
+			bosses.append(enemy)
+		elif enemy.profile.punishes_healing:
 			elites.append(enemy)
 		elif enemy.profile.poise > 0.0:
 			armored_count += 1
@@ -79,6 +87,8 @@ func _test_sequence(level: Node) -> void:
 	_check(elites.size() == 1, "exactly one elite - limited use, GDD 11.3 (%d)" % elites.size())
 	_check(elites.size() == 1 and elites[0].global_position.distance_to(ELITE_POST) < 1.5,
 			"the elite guards the final gate")
+	_check(bosses.size() == 1 and bosses[0].global_position.distance_to(BOSS_POST) < 1.5,
+			"the Captain waits alone in the arena")
 
 	# --- Golden-path connectivity on the baked navmesh.
 	var baked: bool = await _poll(8.0, func() -> bool:
@@ -119,7 +129,7 @@ func _test_sequence(level: Node) -> void:
 				and _player.global_position.distance_to(COURTYARD_RESPAWN) < 1.6)
 	_check(respawned, "death respawns at the safe-courtyard checkpoint")
 	var reset_ok: bool = await _poll(3.0, func() -> bool:
-		return get_tree().get_nodes_in_group(&"enemies").size() == 7)
+		return get_tree().get_nodes_in_group(&"enemies").size() == 8)
 	_check(reset_ok, "respawn reset the district's enemies")
 
 	# --- Archive shortcut door: plugs the corridor until opened (§22.13).

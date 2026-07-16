@@ -55,11 +55,11 @@ func play_action(clip: StringName, duration: float = -1.0, hold: bool = false) -
 		return
 	_action_active = true
 	_action_hold = hold
-	var scale: float = 1.0
+	var playback_scale: float = 1.0
 	if duration > 0.0:
 		var animation: Animation = _player.get_animation(clip)
-		scale = animation.length / maxf(duration, 0.05)
-	_player.speed_scale = scale
+		playback_scale = animation.length / maxf(duration, 0.05)
+	_player.speed_scale = playback_scale
 	_player.play(clip, 0.1)
 	_current_clip = clip
 

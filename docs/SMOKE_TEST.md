@@ -214,8 +214,9 @@ Manual — New Game lands here now; walk the golden path start to finish:
 - [ ] North through the burned wall gap into the final gate courtyard: column row, a third brazier
       near the entry, and the CRIMSON ELITE — two-hit combos, a lunging gap-closer, and it punishes
       drinking in its face. Resting at this brazier while it lives gets interrupted.
-- [ ] The great gate behind it is sealed (the label says the Captain waits beyond) — the M6 boss
-      arena. You cannot pass or fight through it.
+- [ ] The great gate behind it is sealed (the label says the Captain waits beyond) while the
+      elite lives; after the elite falls, examining it opens the way to the boss arena (see the
+      M6 checklist below).
 - [ ] Die on purpose anywhere: you respawn at the last brazier you lit, all enemies reset, and the
       archive shortcut stays open.
 - [ ] Quit to title mid-run, then Continue: back at your brazier with world flags intact.
@@ -242,24 +243,42 @@ Automated: `tests/narrative/narrative_flow_test.tscn`.
       "[E]  Take manuscript" shows its short text and removes the scroll. Quit and Continue: it
       stays collected (saved the moment you take it).
 - [ ] At the sealed gate: "[E]  Examine the sealed gate" — while the elite lives you get a hint
-      line; once it falls, examining plays the closing cards ("Only the Captain remains.") and
-      returns to the title. Continue works normally afterward.
+      line; once it falls, examining unseals the gate and the objective becomes "Face the
+      Captain" (the fight and the chapter ending live in the M6 checklist below).
 - [ ] All narrative text is English placeholder — Arabic lines and the language review are a
       later content pass (§21.3, §14.3).
 
 ## Milestone 6 (in progress) — The Captain
 
-### Boss actor (automated-only until the arena slice)
+Automated: `tests/enemies/captain_boss_test.tscn` (the boss actor) plus the narrative suite,
+which drives the whole gate → arena → ending flow headlessly.
 
-Automated: `tests/enemies/captain_boss_test.tscn`. The Captain exists and fights but is not yet
-placed — his arena behind the district's sealed gate, the boss checkpoint, the boss health bar,
-and the real chapter ending arrive with the arena slice. Verified behaviors: a strong guard
-between attacks (frontal hits drain his guard meter instead of health — steel flash on each deny;
-heavy pressure breaks it for a long, punishable stagger), two combo families (quick slash chain
-vs. cleave into the slow BREAKER — blockable but NOT parryable, telegraphed in crimson instead of
-orange), a lunging gap closer when you keep distance, heal punishment at unsafe range, parryable
-openers, and a phase-two escalation below half health (faster decisions, three-hit combos ending
-in an overhead finisher, no health restore).
+Also visible everywhere since the boss slice: enemies holding combat distance now STRAFE — they
+keep facing you while circling or adjusting range instead of turning toward their walking
+direction.
 
-Also visible everywhere since this slice: enemies holding combat distance now STRAFE — they keep
-facing you while circling or adjusting range instead of turning toward their walking direction.
+### The boss fight (the M6 playthrough — §13.5 human criteria)
+
+- [ ] After the elite falls, "[E]  Examine the sealed gate": the slab sinks, the label goes dark,
+      the objective reads "Face the Captain", and the arena beyond stands open (burning arch,
+      drifting ash, rubble at the edges).
+- [ ] Crossing the threshold raises the boss bar: "The Captain" over a long dark-red bar.
+- [ ] He holds a strong guard while circling — light hits bounce off with a steel flash (his
+      guard meter pays, not his health); sustained heavy pressure breaks the guard for a long
+      stagger you can punish freely.
+- [ ] Two readable families: quick slash chains, and the cleave into the slow BREAKER — the
+      breaker winds up in CRIMSON (not orange) and cannot be parried: block it (big stamina hit)
+      or dodge it.
+- [ ] Keep your distance and he lunges the gap; drink a heal in his face and he punishes it.
+- [ ] Every damaging action has a readable tell; nothing re-aims at you after it commits.
+- [ ] Below half health: a flash, then faster decisions, three-hit combos ending in the overhead,
+      and more aggressive gap closing — no health restore, no transformation.
+- [ ] The fight is winnable leaning on block, on dodge, or on parry (§13.5); a skilled run can
+      finish untouched.
+- [ ] The camera stays stable near the arena walls and the arch.
+- [ ] Dying respawns you at the final-gate brazier — the run back takes seconds, the gate stays
+      open, the Captain returns fresh.
+- [ ] Victory: the bar clears, a beat, then the Beat 6 cards — survivors and manuscripts slip
+      out, Baghdad falls, what was carried endures — and the title. Continue afterward: the
+      district persists, the gate open, the Captain gone for good.
+- [ ] Average completion after learning the fight lands around three to six minutes (§13.5).

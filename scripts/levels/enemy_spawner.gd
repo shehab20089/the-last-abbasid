@@ -10,6 +10,9 @@ extends Node3D
 ## Test arenas respawn on a timer; real levels leave the slain down until a
 ## checkpoint rest or player respawn resets the region (GDD §7.3, §14.4).
 @export var respawn_on_timer: bool = true
+## Optional world flag that retires this post for good — once set, resets
+## and reloads spawn nothing (a defeated boss stays defeated, §22.13).
+@export var defeat_flag: StringName = &""
 
 var _current: EnemyController = null
 
@@ -23,6 +26,8 @@ func _ready() -> void:
 
 func _spawn() -> void:
 	if not is_inside_tree():
+		return
+	if defeat_flag != &"" and GameSession.get_world_flag(defeat_flag):
 		return
 	if _current != null and is_instance_valid(_current) and not _current.is_queued_for_deletion():
 		return
@@ -39,6 +44,12 @@ func _spawn() -> void:
 func has_living_enemy() -> bool:
 	return _current != null and is_instance_valid(_current) \
 			and not _current.is_queued_for_deletion() and not _current.health.is_dead
+
+## The living occupant of this post, or null (the arena director asks).
+func current_enemy() -> EnemyController:
+	if _current != null and is_instance_valid(_current) and not _current.is_queued_for_deletion():
+		return _current
+	return null
 
 func _on_enemy_died(_context: DamageContext) -> void:
 	if respawn_on_timer:
