@@ -26,6 +26,8 @@ const CORPSE_SECONDS: float = 4.0
 @onready var _debug_label: Label3D = $StateLabel
 
 var home_position: Vector3
+## Fixed circling direction so waiting fighters orbit distinctly (§11.4).
+var orbit_direction: float = 1.0
 
 var _attack_cooldown_left: float = 0.0
 var _poise_damage: float = 0.0
@@ -48,6 +50,7 @@ func _ready() -> void:
 	nav_agent.path_desired_distance = 1.0
 	nav_agent.target_desired_distance = 0.6
 	rig.set_base_color(profile.body_color)  # §19.2 identity via color grouping
+	orbit_direction = 1.0 if randf() < 0.5 else -1.0
 	receiver.hit_received.connect(_on_hit_received)
 	health.died.connect(_on_died)
 	weapon_hitbox.hit_confirmed.connect(_on_own_attack_result)

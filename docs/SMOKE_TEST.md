@@ -170,6 +170,14 @@ Automated: `tests/animation/rig_animation_test.tscn`.
 - [ ] Enemies use the same figure: olive light soldiers, steel-blue armored, orange during windups.
 - [ ] Nothing about combat *timing* changed — only what it looks like.
 
+### Group combat
+
+Automated: `tests/enemies/group_combat_test.tscn`.
+
+- [ ] Facing the two market soldiers in the courtyard: only one commits to a swing at a time.
+- [ ] The other presses in close or circles — nobody stands frozen waiting.
+- [ ] Attacks alternate between them over a longer fight (the token rotates).
+
 ### Elite guard (automated-only until the district)
 
 Automated: `tests/enemies/elite_guard_test.tscn`. The crimson elite is deliberately not placed in any

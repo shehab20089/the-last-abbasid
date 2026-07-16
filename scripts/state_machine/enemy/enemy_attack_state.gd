@@ -19,6 +19,10 @@ func enter(message: Dictionary = {}) -> void:
 	_attack = message.get("attack") as AttackData
 	_is_followup = bool(message.get("followup", false))
 	_chain_next = false
+	if _is_followup:
+		# exit() released the token a moment ago (same frame); a combo is
+		# one commit, so re-claim it before anyone else can.
+		enemy.engagement.request_primary()
 	if _attack == null:
 		push_error("EnemyAttackState: entered without attack data.")
 		state_machine.transition_to(&"CombatPosition")
@@ -38,6 +42,8 @@ func exit() -> void:
 	enemy.set_blade_visible(false)
 	enemy.reset_attack_cooldown()
 	enemy.rig.clear_action()
+	# Commit over: free the token so it rotates to the next fighter (§11.4).
+	enemy.engagement.release_primary()
 	_attack = null
 
 func physics_update(delta: float) -> void:
