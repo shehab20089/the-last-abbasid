@@ -123,9 +123,9 @@ Automated: `tests/ui/pause_menu_test.tscn`.
 Automated: `tests/ui/title_flow_test.tscn`.
 
 - [ ] The game boots to the title screen (mouse visible, focus on a button).
-- [ ] With no save: Continue is grayed out; New Game starts immediately at the arena spawn.
+- [ ] With no save: Continue is grayed out; New Game starts immediately at the gameplay scene's spawn.
 - [ ] Rest at the brazier, then pause → Return to Title → confirmation appears; Yes lands on the title unpaused.
-- [ ] Continue is now enabled — it loads the arena with you standing AT the brazier, shortcut door still open, checkpoint lit.
+- [ ] Continue is now enabled — it loads the gameplay scene with you standing AT the brazier you rested at, shortcut door still open, checkpoint lit.
 - [ ] New Game over an existing save asks "Existing progress will be lost" first; No cancels.
 - [ ] Everything above works with keyboard/gamepad only (focus navigation).
 
@@ -142,7 +142,10 @@ Automated: `tests/ui/settings_test.tscn`.
 
 ### Courtyard vertical slice (the M4 playthrough)
 
-Automated: `tests/levels/courtyard_slice_test.tscn` (the title-flow suite also runs against this level).
+Automated: `tests/levels/courtyard_slice_test.tscn`.
+
+Since M5 the game flow (New Game/Continue) targets the district — to walk this checklist, open
+`scenes/levels/chapter_01/courtyard_slice.tscn` in the editor and use Play Scene.
 
 Manual — one 10–15 minute playthrough, the M4 exit criterion:
 
@@ -178,10 +181,44 @@ Automated: `tests/enemies/group_combat_test.tscn`.
 - [ ] The other presses in close or circles — nobody stands frozen waiting.
 - [ ] Attacks alternate between them over a longer fight (the token rotates).
 
-### Elite guard (automated-only until the district)
+### Elite guard
 
-Automated: `tests/enemies/elite_guard_test.tscn`. The crimson elite is deliberately not placed in any
-level yet (§11.3 "limited use so the enemy remains meaningful") — it debuts in the district graybox.
+Automated: `tests/enemies/elite_guard_test.tscn`. The crimson elite appears exactly once in the
+chapter (§11.3 "limited use so the enemy remains meaningful") — at the district's final gate.
 Its verified behaviors: two-hit combo with a readable follow-up telegraph, healing punished through
 its cooldown at lunge range, mid-tier poise (second light hit staggers), and a shorter parry-punish
 window (~1.0 s vs 1.6 s) than rank-and-file soldiers.
+
+### District graybox (the M5 layout — one full playthrough)
+
+Automated: `tests/levels/district_test.tscn` (the title-flow suite also runs against this level).
+
+Manual — New Game lands here now; walk the golden path start to finish:
+
+- [ ] New Game: dusk guard-post yard — brazier with embers to the northwest, one olive soldier
+      further on with its back to the brazier. Rest first, then take the soldier on.
+- [ ] Through the west gate posts into the serpentine alley: a second soldier waits near the far
+      mouth; the two wall jogs force short readable turns and the camera never clips.
+- [ ] The alley opens into the market: three wooden stalls, drifting dust, TWO soldiers — watch
+      them share the fight (one commits to a swing while the other presses in or circles).
+- [ ] Exit west (south end of the market's west wall) into the safe courtyard: fountain, second
+      brazier, no enemies — the hub. Rest here.
+- [ ] Take the ramp up at the courtyard's northwest corner onto the rooftop: the rail on the right
+      overlooks the burned approach; walk down the far ramp (no jumping needed anywhere).
+- [ ] Burned approach: charred rubble, heavier dust; a light soldier and the blue-gray armored
+      soldier converge on the ramp exit — a genuine 2v1 (M4 poise rules apply).
+- [ ] Through the east wall gap and the narrow strip into the archive annex: a quiet room with
+      wood tables (lore hooks arrive with the narrative pass).
+- [ ] On the archive's east wall: "[E]  Open shortcut" — the slab sinks and the corridor behind it
+      runs straight back to the market's northeast corner (the loop to safety).
+- [ ] North through the burned wall gap into the final gate courtyard: column row, a third brazier
+      near the entry, and the CRIMSON ELITE — two-hit combos, a lunging gap-closer, and it punishes
+      drinking in its face. Resting at this brazier while it lives gets interrupted.
+- [ ] The great gate behind it is sealed (the label says the Captain waits beyond) — the M6 boss
+      arena. You cannot pass or fight through it.
+- [ ] Die on purpose anywhere: you respawn at the last brazier you lit, all enemies reset, and the
+      archive shortcut stays open.
+- [ ] Quit to title mid-run, then Continue: back at your brazier with world flags intact.
+- [ ] The full run reads clearly in graybox and takes roughly 10–15 minutes as a new player.
+- [ ] Known cosmetic quirk: quitting while audio plays logs one or two engine-side leaked-instance
+      lines at exit — teardown ordering, not a gameplay error.

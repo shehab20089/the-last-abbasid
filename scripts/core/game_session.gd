@@ -11,8 +11,10 @@ signal checkpoint_reached(checkpoint_id: StringName)
 signal enemy_reset_requested
 
 const TITLE_SCENE: String = "res://scenes/ui/title_screen.tscn"
-## A chapter routing table replaces this when real chapters exist (M5).
-const GAMEPLAY_SCENE: String = "res://scenes/levels/chapter_01/courtyard_slice.tscn"
+## Chapter One's playable space (M5 district). A chapter routing table
+## replaces this when more chapters exist; the courtyard slice stays as a
+## test level.
+const GAMEPLAY_SCENE: String = "res://scenes/levels/chapter_01/district.tscn"
 
 var is_paused: bool = false
 
