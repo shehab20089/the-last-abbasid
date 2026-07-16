@@ -222,3 +222,27 @@ Manual — New Game lands here now; walk the golden path start to finish:
 - [ ] The full run reads clearly in graybox and takes roughly 10–15 minutes as a new player.
 - [ ] Known cosmetic quirk: quitting while audio plays logs one or two engine-side leaked-instance
       lines at exit — teardown ordering, not a gameplay error.
+
+### Narrative pass (intro, NPCs, collectibles, chapter ending)
+
+Automated: `tests/narrative/narrative_flow_test.tscn`.
+
+- [ ] New Game: a brief dark title card — "Baghdad, 1258. The city is falling." / "Chapter One:
+      The Burned Library" — fades over the first seconds (the game stays live behind it), then
+      "Objective:  Reach the western defenses" shows briefly top-center and hides again.
+- [ ] The Wounded Soldier stands by the guard-post wall: "[E]  Talk to Wounded Soldier" plays
+      three short subtitle lines bottom-center with the speaker's name; talking again gives one
+      shorter repeat line.
+- [ ] The Scholar waits in the safe courtyard near the fountain: the first talk re-aims the
+      objective — "Open a route to the archive annex".
+- [ ] Coming down the rooftop ramp into the burned approach shows a one-time line about the
+      burning library quarter.
+- [ ] Entering the archive fires its discovery lines and sets "Reach the final gate".
+- [ ] Three manuscript fragments (small glowing scrolls): market stall, rooftop, archive table —
+      "[E]  Take manuscript" shows its short text and removes the scroll. Quit and Continue: it
+      stays collected (saved the moment you take it).
+- [ ] At the sealed gate: "[E]  Examine the sealed gate" — while the elite lives you get a hint
+      line; once it falls, examining plays the closing cards ("Only the Captain remains.") and
+      returns to the title. Continue works normally afterward.
+- [ ] All narrative text is English placeholder — Arabic lines and the language review are a
+      later content pass (§21.3, §14.3).

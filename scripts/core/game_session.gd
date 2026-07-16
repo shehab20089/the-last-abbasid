@@ -23,6 +23,7 @@ var checkpoint_id: StringName = &""
 var has_respawn_point: bool = false
 var checkpoint_respawn_transform: Transform3D = Transform3D.IDENTITY
 var world_flags: Dictionary = {}
+var collected_ids: Array[String] = []
 var play_time_seconds: float = 0.0
 
 func _ready() -> void:
@@ -69,6 +70,7 @@ func reset_session_state() -> void:
 	has_respawn_point = false
 	checkpoint_respawn_transform = Transform3D.IDENTITY
 	world_flags = {}
+	collected_ids = []
 	play_time_seconds = 0.0
 
 # --- Checkpoints and world state (GDD §14.4, §22.13) ------------------------
@@ -89,19 +91,31 @@ func set_world_flag(flag: StringName, value: bool) -> void:
 func get_world_flag(flag: StringName) -> bool:
 	return bool(world_flags.get(String(flag), false))
 
+# --- Collectibles (GDD §15.2: collection status can be saved) ----------------
+
+## Saves immediately so a found manuscript survives quitting before a rest.
+func collect_item(id: StringName) -> void:
+	if is_collected(id):
+		return
+	collected_ids.append(String(id))
+	save_now()
+
+func is_collected(id: StringName) -> bool:
+	return collected_ids.has(String(id))
+
 # --- Save data (GDD §22.12 canonical schema) ---------------------------------
 
 func save_now() -> bool:
 	return SaveManager.save_game(build_save_data())
 
-## Healing-charge and collectible content grows with those slices.
+## Healing-charge upgrade content grows with its slice.
 func build_save_data() -> Dictionary:
 	return {
 		"chapter_id": String(chapter_id),
 		"checkpoint_id": String(checkpoint_id),
 		"player": {"healing_upgrade_level": 0},
 		"world_flags": world_flags.duplicate(true),
-		"collectibles": [],
+		"collectibles": collected_ids.duplicate(),
 		"play_time_seconds": play_time_seconds,
 		"settings_profile_id": "default",
 	}
@@ -113,4 +127,9 @@ func apply_save_data(data: Dictionary) -> void:
 	checkpoint_id = StringName(str(data.get("checkpoint_id", "")))
 	var flags: Variant = data.get("world_flags", {})
 	world_flags = flags.duplicate(true) if flags is Dictionary else {}
+	collected_ids = []
+	var saved_collectibles: Variant = data.get("collectibles", [])
+	if saved_collectibles is Array:
+		for entry: Variant in saved_collectibles:
+			collected_ids.append(str(entry))
 	play_time_seconds = float(data.get("play_time_seconds", 0.0))

@@ -35,6 +35,11 @@ func _spawn() -> void:
 	enemy.health.died.connect(_on_enemy_died, CONNECT_ONE_SHOT)
 	_current = enemy
 
+## True while this post's enemy exists and lives (story gates ask this).
+func has_living_enemy() -> bool:
+	return _current != null and is_instance_valid(_current) \
+			and not _current.is_queued_for_deletion() and not _current.health.is_dead
+
 func _on_enemy_died(_context: DamageContext) -> void:
 	if respawn_on_timer:
 		get_tree().create_timer(respawn_delay).timeout.connect(_spawn, CONNECT_ONE_SHOT)

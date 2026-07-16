@@ -1,19 +1,30 @@
 extends CanvasLayer
-## Player HUD (GDD §17.1) — health and stamina bars, sandbox version.
-## Boss bar, interaction prompts, healing charges, and the lock-on marker
-## arrive with their features. Hide-out-of-danger polish comes later (§9.2).
+## Player HUD (GDD §17.1) — health and stamina bars, healing pips, the
+## interaction prompt, short narrative subtitle lines (§6.5), and the brief
+## objective banner ("shown briefly, not permanently dominating the
+## screen"). Boss bar and lock-on marker arrive with their features.
 
 @export var player_path: NodePath
 
 const PIP_FULL_COLOR: Color = Color(0.55, 0.85, 0.5, 0.95)
 const PIP_EMPTY_COLOR: Color = Color(0.2, 0.22, 0.2, 0.7)
+const OBJECTIVE_SECONDS: float = 5.0
+const SUBTITLE_MIN_SECONDS: float = 2.4
+const SUBTITLE_PER_CHAR_SECONDS: float = 0.045
 
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _stamina_bar: ProgressBar = %StaminaBar
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _charge_pips: HBoxContainer = %ChargePips
+@onready var _subtitle_label: Label = %SubtitleLabel
+@onready var _objective_label: Label = %ObjectiveLabel
+
+## Generation counters cancel a running sequence when a newer push arrives.
+var _subtitle_generation: int = 0
+var _objective_generation: int = 0
 
 func _ready() -> void:
+	add_to_group(&"narrative_ui")
 	var player: PlayerController = get_node_or_null(player_path) as PlayerController
 	if player == null:
 		push_warning("PlayerHud: player_path not set; bars will not update.")
@@ -25,6 +36,32 @@ func _ready() -> void:
 	_on_health_changed(player.health.current_health, player.health.max_health)
 	_on_stamina_changed(player.stamina.current_stamina, player.stamina.max_stamina)
 	_on_charges_changed(player.healing.current_charges, player.healing.max_charges)
+
+## Narrative subtitle lines (§6.5): one at a time, timed by line length.
+func show_narrative_lines(lines: PackedStringArray) -> void:
+	_subtitle_generation += 1
+	_run_subtitles(lines, _subtitle_generation)
+
+func _run_subtitles(lines: PackedStringArray, generation: int) -> void:
+	for line: String in lines:
+		if generation != _subtitle_generation:
+			return
+		_subtitle_label.text = line
+		_subtitle_label.visible = true
+		var seconds: float = maxf(SUBTITLE_MIN_SECONDS, line.length() * SUBTITLE_PER_CHAR_SECONDS)
+		await get_tree().create_timer(seconds).timeout
+	if generation == _subtitle_generation:
+		_subtitle_label.visible = false
+
+## Objective banner (§17.1): shown briefly on change, then hidden.
+func show_objective(text: String) -> void:
+	_objective_generation += 1
+	var generation: int = _objective_generation
+	_objective_label.text = "Objective:  %s" % text
+	_objective_label.visible = true
+	await get_tree().create_timer(OBJECTIVE_SECONDS).timeout
+	if generation == _objective_generation:
+		_objective_label.visible = false
 
 ## Healing charge pips (§17.1).
 func _on_charges_changed(current: int, maximum: int) -> void:

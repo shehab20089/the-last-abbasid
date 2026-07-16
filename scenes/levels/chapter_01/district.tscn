@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="2_rig"]
@@ -14,6 +14,11 @@
 [ext_resource type="Script" path="res://scripts/systems/engagement_coordinator.gd" id="12_coord"]
 [ext_resource type="Script" path="res://scripts/levels/runtime_nav_baker.gd" id="13_baker"]
 [ext_resource type="Script" path="res://scripts/audio/wind_ambience.gd" id="14_wind"]
+[ext_resource type="Script" path="res://scripts/narrative/narrative_trigger.gd" id="15_trigger"]
+[ext_resource type="Script" path="res://scripts/narrative/chapter_intro.gd" id="16_intro"]
+[ext_resource type="Script" path="res://scripts/narrative/gate_examine.gd" id="17_gate"]
+[ext_resource type="PackedScene" path="res://scenes/narrative/npc_character.tscn" id="18_npc"]
+[ext_resource type="PackedScene" path="res://scenes/narrative/manuscript_fragment.tscn" id="19_fragment"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dusk"]
 sky_top_color = Color(0.219608, 0.286275, 0.443137, 1)
@@ -968,6 +973,64 @@ draw_pass_1 = SubResource("QuadMesh_ember")
 
 [node name="WindAmbience" type="AudioStreamPlayer" parent="."]
 script = ExtResource("14_wind")
+
+[node name="ChapterIntro" type="CanvasLayer" parent="."]
+script = ExtResource("16_intro")
+
+[node name="WoundedSoldier" parent="." instance=ExtResource("18_npc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 42, 0.05, 21.5)
+npc_name = "Wounded Soldier"
+body_color = Color(0.42, 0.4, 0.3, 1)
+first_lines = PackedStringArray("The line broke at dawn. I cannot walk - leave me.", "Go west, through the alley. The market crawls with them.", "Reach the western defenses. Go.")
+repeat_lines = PackedStringArray("Go. I will hold this post... such as it is.")
+objective_text = "Reach the western defenses"
+met_flag = &"met_wounded_soldier"
+
+[node name="Scholar" parent="." instance=ExtResource("18_npc")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13, 0.05, 16)
+npc_name = "Scholar"
+body_color = Color(0.32, 0.36, 0.46, 1)
+first_lines = PackedStringArray("A soldier? The western defenses are gone. Listen to me.", "People and manuscripts are trapped at the archive annex, past the burned quarter.", "Open the way. What is written there must outlive this day.")
+repeat_lines = PackedStringArray("The archive, soldier. Over the rooftops, through the burned quarter.")
+objective_text = "Open a route to the archive annex"
+met_flag = &"scholar_warned"
+
+[node name="BurnedApproachTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -10)
+script = ExtResource("15_trigger")
+trigger_flag = &"saw_burned_approach"
+lines = PackedStringArray("Smoke everywhere. The library quarter burns beyond the rooftops.")
+zone_extents = Vector3(2.5, 2, 5)
+
+[node name="ArchiveTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -6.5)
+script = ExtResource("15_trigger")
+trigger_flag = &"archive_reached"
+lines = PackedStringArray("The archive. Bundles wrapped in haste - someone worked here until the very end.", "Whoever they were, they meant these pages to leave Baghdad.")
+objective_text = "Reach the final gate"
+zone_extents = Vector3(2.5, 2, 3.5)
+
+[node name="FragmentMarket" parent="." instance=ExtResource("19_fragment")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.44, 24)
+fragment_id = &"fragment_market_ledger"
+lines = PackedStringArray("A trader's ledger, half burned: grain to the western gate, the soldiers first. God preserve us all.")
+
+[node name="FragmentRooftop" parent="." instance=ExtResource("19_fragment")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 3.04, 3)
+fragment_id = &"fragment_rooftop_watch"
+lines = PackedStringArray("A watchman's note: smoke east of the river since dawn. The bells are silent. Send word if the bridge falls.")
+
+[node name="FragmentArchive" parent="." instance=ExtResource("19_fragment")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.04, -8)
+fragment_id = &"fragment_archive_list"
+lines = PackedStringArray("A scholar's list, ink smeared: Euclid, two copies. The medical compendium. The star tables - irreplaceable. Carry what you can.")
+
+[node name="GateExamine" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.05, -30)
+script = ExtResource("17_gate")
+elite_spawner_path = NodePath("../GateElite")
+hint_lines = PackedStringArray("Sealed from beyond. While its guardian stands, this gate stays shut.")
+ending_lines = PackedStringArray("The way is held. What could be carried has gone ahead.", "Only the Captain remains.")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0.05, 30)

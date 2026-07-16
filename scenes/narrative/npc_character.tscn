@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/narrative/npc_character.gd" id="1_npc"]
+[ext_resource type="PackedScene" path="res://scenes/characters/shared/humanoid_rig.tscn" id="2_rig"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_talk"]
+radius = 1.7
+
+[node name="NpcCharacter" type="Area3D" groups=["interactable"]]
+collision_layer = 128
+collision_mask = 0
+script = ExtResource("1_npc")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_talk")
+
+[node name="Rig" parent="." instance=ExtResource("2_rig")]
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+billboard = 1
+text = "Survivor"
+font_size = 24
+outline_size = 6
+modulate = Color(0.9, 0.86, 0.75, 1)
