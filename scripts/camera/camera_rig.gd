@@ -30,7 +30,8 @@ func _ready() -> void:
 		push_warning("CameraRig: follow_target_path not assigned; rig will not follow.")
 	else:
 		global_position = _follow_target.global_position + Vector3(0.0, pivot_height, 0.0)
-	# Temporary owner of mouse capture until a pause menu exists (M4 UI work).
+	# Gameplay scenes capture the mouse; the pause menu owns the
+	# visible/captured swap while it is open.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -40,8 +41,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_yaw -= motion.relative.x * mouse_sensitivity
 		_pitch -= motion.relative.y * mouse_sensitivity * y_sign
 		_clamp_pitch()
-	if event.is_action_pressed(&"pause"):
-		_toggle_mouse_capture()
 
 func _physics_process(delta: float) -> void:
 	_apply_stick_look(delta)
@@ -72,9 +71,3 @@ func _follow(delta: float) -> void:
 
 func _clamp_pitch() -> void:
 	_pitch = clampf(_pitch, deg_to_rad(pitch_min_degrees), deg_to_rad(pitch_max_degrees))
-
-func _toggle_mouse_capture() -> void:
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

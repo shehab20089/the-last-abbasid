@@ -106,3 +106,14 @@ Automated: `tests/saving/shortcut_door_test.tscn`.
 - [ ] The prompt is gone afterward — it cannot be "re-opened".
 - [ ] Die and respawn: the door stays open.
 - [ ] Quit the game entirely and relaunch: the door starts open (flag read from the save file).
+
+### Pause menu
+
+Automated: `tests/ui/pause_menu_test.tscn`.
+
+- [ ] Esc opens the pause menu: dimmed screen, PAUSED panel, mouse becomes visible.
+- [ ] Everything freezes — enemies mid-swing, the soldier mid-step, health/stamina bars stop moving.
+- [ ] Resume (click, or Enter/gamepad A on the focused button) returns to the game and recaptures the mouse.
+- [ ] Esc while paused also resumes.
+- [ ] Quit to Desktop exits cleanly.
+- [ ] Keyboard/gamepad focus moves between Resume and Quit (up/down or D-pad).

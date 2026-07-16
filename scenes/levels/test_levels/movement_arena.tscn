@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="2_rig"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/light_soldier/light_soldier.tscn" id="9_soldier"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/checkpoint.tscn" id="10_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/shortcut_door.tscn" id="11_door"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="12_pause"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
 sky_horizon_color = Color(0.68, 0.62, 0.5, 1)
@@ -222,3 +223,5 @@ player_path = NodePath("../Player")
 
 [node name="PlayerHud" parent="." instance=ExtResource("5_phud")]
 player_path = NodePath("../Player")
+
+[node name="PauseMenu" parent="." instance=ExtResource("12_pause")]
