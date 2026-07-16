@@ -51,7 +51,7 @@ func _run_subtitles(lines: PackedStringArray, generation: int) -> void:
 	for line: String in lines:
 		if generation != _subtitle_generation:
 			return
-		_subtitle_label.text = line
+		_subtitle_label.text = tr(line)
 		_subtitle_label.visible = true
 		var seconds: float = maxf(SUBTITLE_MIN_SECONDS, line.length() * SUBTITLE_PER_CHAR_SECONDS)
 		await get_tree().create_timer(seconds).timeout
@@ -62,7 +62,7 @@ func _run_subtitles(lines: PackedStringArray, generation: int) -> void:
 func show_objective(text: String) -> void:
 	_objective_generation += 1
 	var generation: int = _objective_generation
-	_objective_label.text = "Objective:  %s" % text
+	_objective_label.text = "%s  %s" % [tr("Objective:"), tr(text)]
 	_objective_label.visible = true
 	await get_tree().create_timer(OBJECTIVE_SECONDS).timeout
 	if generation == _objective_generation:
@@ -72,7 +72,7 @@ func show_objective(text: String) -> void:
 func show_boss_bar(display_name: String, boss_health: HealthComponent) -> void:
 	hide_boss_bar()
 	_boss_health = boss_health
-	_boss_name.text = display_name
+	_boss_name.text = tr(display_name)
 	_boss_bar.max_value = boss_health.max_health
 	_boss_bar.value = boss_health.current_health
 	boss_health.health_changed.connect(_on_boss_health_changed)
@@ -107,7 +107,7 @@ func _on_nearest_interactable_changed(interactable: Area3D) -> void:
 	var prompt: String = "Interact"
 	if interactable.has_method("get_prompt"):
 		prompt = interactable.get_prompt()
-	_prompt_label.text = "[E]  %s" % prompt
+	_prompt_label.text = "[E]  %s" % tr(prompt)
 	_prompt_label.visible = true
 
 func _on_health_changed(current: float, maximum: float) -> void:

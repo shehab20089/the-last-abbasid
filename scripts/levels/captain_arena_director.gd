@@ -77,7 +77,7 @@ func _play_ending() -> void:
 	root.add_child(box)
 	for line: String in ending_lines:
 		var label: Label = Label.new()
-		label.text = line
+		label.text = tr(line)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override(&"font_size", 24)
 		label.add_theme_color_override(&"font_color", Color(0.88, 0.83, 0.7))

@@ -19,6 +19,12 @@ var stick_sensitivity_scale: float = 1.0
 var invert_y: bool = false
 var fullscreen: bool = false
 var vsync: bool = true
+## Localization foundation (§21.3, M6): en ships; ar strings join after the
+## §5.2 language review. Config-file settable; the visible picker ships with
+## reviewed content.
+var locale: String = "en"
+
+const SUPPORTED_LOCALES: Array[String] = ["en", "ar"]
 
 func _ready() -> void:
 	load_settings()
@@ -68,6 +74,14 @@ func set_vsync(value: bool) -> void:
 	_apply_vsync()
 	_persist()
 
+func set_locale(value: String) -> void:
+	if not SUPPORTED_LOCALES.has(value):
+		push_warning("GameSettings: unsupported locale '%s' ignored." % value)
+		return
+	locale = value
+	_apply_locale()
+	_persist()
+
 # --- Apply / persist ----------------------------------------------------------
 
 func apply_all() -> void:
@@ -77,6 +91,7 @@ func apply_all() -> void:
 	_apply_bus_volume(&"Ambience", ambience_volume)
 	_apply_window_mode()
 	_apply_vsync()
+	_apply_locale()
 
 func save_settings() -> void:
 	var config: ConfigFile = ConfigFile.new()
@@ -89,6 +104,7 @@ func save_settings() -> void:
 	config.set_value(SECTION, "invert_y", invert_y)
 	config.set_value(SECTION, "fullscreen", fullscreen)
 	config.set_value(SECTION, "vsync", vsync)
+	config.set_value(SECTION, "locale", locale)
 	var error: Error = config.save(SETTINGS_PATH)
 	if error != OK:
 		push_warning("GameSettings: could not save settings (error %d)." % error)
@@ -106,6 +122,9 @@ func load_settings() -> void:
 	invert_y = bool(config.get_value(SECTION, "invert_y", invert_y))
 	fullscreen = bool(config.get_value(SECTION, "fullscreen", fullscreen))
 	vsync = bool(config.get_value(SECTION, "vsync", vsync))
+	var loaded_locale: String = str(config.get_value(SECTION, "locale", locale))
+	if SUPPORTED_LOCALES.has(loaded_locale):
+		locale = loaded_locale
 
 func reset_to_defaults() -> void:
 	master_volume = 1.0
@@ -117,6 +136,7 @@ func reset_to_defaults() -> void:
 	invert_y = false
 	fullscreen = false
 	vsync = true
+	locale = "en"
 	apply_all()
 	_persist()
 
@@ -137,3 +157,8 @@ func _apply_window_mode() -> void:
 func _apply_vsync() -> void:
 	var mode: int = DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED
 	DisplayServer.window_set_vsync_mode(mode)
+
+## Deterministic locale regardless of OS language: missing translations
+## fall back to English source strings (they are their own keys).
+func _apply_locale() -> void:
+	TranslationServer.set_locale(locale)

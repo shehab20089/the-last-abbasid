@@ -282,3 +282,16 @@ direction.
       out, Baghdad falls, what was carried endures — and the title. Continue afterward: the
       district persists, the gate open, the Captain gone for good.
 - [ ] Average completion after learning the fight lands around three to six minutes (§13.5).
+
+### Credits and localization foundation
+
+Automated: `tests/ui/credits_localization_test.tscn`.
+
+- [ ] The title screen has a Credits button (between Settings and Quit); it opens a panel with the
+      game title, the historical-fiction note, roles, and scrollable third-party notices that
+      include the Godot Engine license; Back returns focus to the Credits button.
+- [ ] Everything works with keyboard/gamepad focus only.
+- [ ] Localization plumbing (no visible picker yet — Arabic ships after the §5.2 language
+      review): edit `%APPDATA%/Godot/app_userdata/The Last Abbasid/settings.cfg`, set
+      `locale="ar"`, relaunch — UI strings still read in English (fallback), nothing breaks;
+      set back to `en`.

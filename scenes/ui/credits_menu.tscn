@@ -1,0 +1,122 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/credits_menu.gd" id="1_credits"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.09, 0.09, 0.11, 0.97)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="CreditsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_credits")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 24
+
+[node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="CenterContainer/Panel/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788235, 0.635294, 0.152941, 1)
+theme_override_font_sizes/font_size = 26
+text = "Credits"
+horizontal_alignment = 1
+
+[node name="GameLabel" type="Label" parent="CenterContainer/Panel/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.8, 0.7, 1)
+theme_override_font_sizes/font_size = 17
+text = "THE LAST ABBASID
+Chapter One: The Burned Library"
+horizontal_alignment = 1
+
+[node name="FictionLabel" type="Label" parent="CenterContainer/Panel/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.62, 0.55, 1)
+theme_override_font_sizes/font_size = 14
+text = "A work of historical fiction inspired by Baghdad, 1258.
+Made with care and respect for the people and heritage it portrays."
+horizontal_alignment = 1
+
+[node name="SpacerA" type="Control" parent="CenterContainer/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="RolesLabel" type="Label" parent="CenterContainer/Panel/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.76, 0.66, 1)
+theme_override_font_sizes/font_size = 15
+text = "Design and direction - Shehab Mohsen
+Built with Godot Engine"
+horizontal_alignment = 1
+
+[node name="SpacerB" type="Control" parent="CenterContainer/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="NoticesHeading" type="Label" parent="CenterContainer/Panel/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.66, 0.58, 1)
+theme_override_font_sizes/font_size = 16
+text = "Third-party notices"
+horizontal_alignment = 1
+
+[node name="LicenseScroll" type="ScrollContainer" parent="CenterContainer/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(560, 190)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="LicenseLabel" type="Label" parent="CenterContainer/Panel/Margin/Layout/LicenseScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6, 0.58, 0.52, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+autowrap_mode = 2
+
+[node name="SpacerC" type="Control" parent="CenterContainer/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="CenterContainer/Panel/Margin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"
