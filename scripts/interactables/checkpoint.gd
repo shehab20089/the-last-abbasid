@@ -28,9 +28,12 @@ func interact(player_node: Node) -> void:
 	player.stamina.restore_full()
 	player.healing.restore_charges()
 	GameSession.request_enemy_reset()
-	_set_lit(true)
+	set_lit(true)
 
-func _set_lit(lit: bool) -> void:
+func get_respawn_transform() -> Transform3D:
+	return _respawn_point.global_transform
+
+func set_lit(lit: bool) -> void:
 	var material: StandardMaterial3D = _ember.get_surface_override_material(0) as StandardMaterial3D
 	if material != null:
 		material.emission_energy_multiplier = 2.4 if lit else 0.8

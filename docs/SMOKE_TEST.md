@@ -116,4 +116,15 @@ Automated: `tests/ui/pause_menu_test.tscn`.
 - [ ] Resume (click, or Enter/gamepad A on the focused button) returns to the game and recaptures the mouse.
 - [ ] Esc while paused also resumes.
 - [ ] Quit to Desktop exits cleanly.
-- [ ] Keyboard/gamepad focus moves between Resume and Quit (up/down or D-pad).
+- [ ] Keyboard/gamepad focus moves between the buttons (up/down or D-pad).
+
+### Title screen + continue flow
+
+Automated: `tests/ui/title_flow_test.tscn`.
+
+- [ ] The game boots to the title screen (mouse visible, focus on a button).
+- [ ] With no save: Continue is grayed out; New Game starts immediately at the arena spawn.
+- [ ] Rest at the brazier, then pause → Return to Title → confirmation appears; Yes lands on the title unpaused.
+- [ ] Continue is now enabled — it loads the arena with you standing AT the brazier, shortcut door still open, checkpoint lit.
+- [ ] New Game over an existing save asks "Existing progress will be lost" first; No cancels.
+- [ ] Everything above works with keyboard/gamepad only (focus navigation).

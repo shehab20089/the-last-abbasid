@@ -10,6 +10,10 @@ signal checkpoint_reached(checkpoint_id: StringName)
 ## on checkpoint rest and on player respawn.
 signal enemy_reset_requested
 
+const TITLE_SCENE: String = "res://scenes/ui/title_screen.tscn"
+## A chapter routing table replaces this when real chapters exist (M5).
+const SANDBOX_GAMEPLAY_SCENE: String = "res://scenes/levels/test_levels/movement_arena.tscn"
+
 var is_paused: bool = false
 
 var chapter_id: StringName = &"sandbox"
@@ -35,6 +39,35 @@ func set_paused(paused: bool) -> void:
 
 func toggle_paused() -> void:
 	set_paused(not is_paused)
+
+# --- Session flow (GDD §22.3: start new game and continue) ------------------
+
+func start_new_game() -> void:
+	reset_session_state()
+	SaveManager.delete_save()
+	SceneRouter.change_scene(SANDBOX_GAMEPLAY_SCENE)
+
+## Returns false when no valid save exists (§25.3: continue appears only
+## with a valid save — the title screen also gates the button).
+func continue_from_save() -> bool:
+	var data: Dictionary = SaveManager.load_game()
+	if data.is_empty():
+		return false
+	reset_session_state()
+	apply_save_data(data)
+	SceneRouter.change_scene(SANDBOX_GAMEPLAY_SCENE, true)
+	return true
+
+func return_to_title() -> void:
+	set_paused(false)
+	SceneRouter.change_scene(TITLE_SCENE)
+
+func reset_session_state() -> void:
+	checkpoint_id = &""
+	has_respawn_point = false
+	checkpoint_respawn_transform = Transform3D.IDENTITY
+	world_flags = {}
+	play_time_seconds = 0.0
 
 # --- Checkpoints and world state (GDD §14.4, §22.13) ------------------------
 
