@@ -123,5 +123,17 @@ wiring. Unblocked §18 work is now done; the remaining §18 items wait on their 
 (shake/vibration sliders, assist presets after the Standard balance pass, UI scaling with
 the real UI skin).
 
+**M7 progress — window resolution picker** (§17.3's last settings item needing no new
+system). `GameSettings.resolution: Vector2i` with a curated 16:9 list; the ZERO sentinel
+means "project default — never touch the window", so first runs and old settings files are
+never surprise-resized. Applies only in windowed mode (fullscreen always uses native size;
+leaving fullscreen restores the pick), recenters the window after each resize, no-ops
+headless. The settings dropdown lists Default plus only the sizes that fit the current
+screen. Storage, validation (unsupported sizes rejected on set AND on load), and menu wiring
+are automated in the settings suite; the physical resize is manual smoke, same policy as
+fullscreen/VSync. §17.3 now stands at: remappable controls ("when feasible" — likely M8
+polish), graphics quality preset ("if needed" — revisit after the art pass), camera
+shake/vibration strength (wait on their systems).
+
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
 `tests/animation/visual_swap_test.tscn`.

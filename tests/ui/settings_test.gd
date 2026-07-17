@@ -43,6 +43,9 @@ func _test_sequence() -> void:
 	GameSettings.set_subtitle_scale(1.4)
 	GameSettings.set_sprint_toggle(true)
 	GameSettings.set_lock_on_hold(true)
+	GameSettings.set_resolution(Vector2i(123, 456))
+	_check(GameSettings.resolution == Vector2i.ZERO, "unsupported resolution is rejected")
+	GameSettings.set_resolution(Vector2i(1920, 1080))
 	# Trash the in-memory values, then reload from disk.
 	GameSettings.master_volume = 0.123
 	GameSettings.mouse_sensitivity_scale = 0.5
@@ -52,18 +55,21 @@ func _test_sequence() -> void:
 	GameSettings.subtitle_scale = 1.0
 	GameSettings.sprint_toggle = false
 	GameSettings.lock_on_hold = false
+	GameSettings.resolution = Vector2i.ZERO
 	GameSettings.load_settings()
 	_check(is_equal_approx(GameSettings.master_volume, 0.5) \
 			and is_equal_approx(GameSettings.mouse_sensitivity_scale, 1.8) \
 			and GameSettings.invert_y and not GameSettings.vsync \
 			and not GameSettings.subtitles_enabled \
 			and is_equal_approx(GameSettings.subtitle_scale, 1.4) \
-			and GameSettings.sprint_toggle and GameSettings.lock_on_hold,
+			and GameSettings.sprint_toggle and GameSettings.lock_on_hold \
+			and GameSettings.resolution == Vector2i(1920, 1080),
 			"settings persist to disk and reload")
 	GameSettings.set_subtitles_enabled(true)
 	GameSettings.set_subtitle_scale(1.0)
 	GameSettings.set_sprint_toggle(false)
 	GameSettings.set_lock_on_hold(false)
+	GameSettings.set_resolution(Vector2i.ZERO)
 	SaveManager.delete_save()
 	_check(FileAccess.file_exists(GameSettings.SETTINGS_PATH),
 			"settings file separate from the gameplay save")
@@ -97,7 +103,21 @@ func _test_sequence() -> void:
 	_check(GameSettings.lock_on_hold, "lock-on-hold check drives settings")
 	GameSettings.set_sprint_toggle(false)
 	GameSettings.set_lock_on_hold(false)
+	var resolution_option: OptionButton = menu.get_node("%ResolutionOption") as OptionButton
+	_check(resolution_option.item_count >= 2 \
+			and resolution_option.get_item_metadata(0) == Vector2i.ZERO,
+			"resolution picker lists Default plus real sizes")
+	var picked_index: int = -1
+	for index: int in resolution_option.item_count:
+		if resolution_option.get_item_metadata(index) == Vector2i(1280, 720):
+			picked_index = index
+			break
+	resolution_option.item_selected.emit(picked_index)
+	_check(GameSettings.resolution == Vector2i(1280, 720), "resolution picker drives settings")
+	GameSettings.set_resolution(Vector2i.ZERO)
 	menu.open()
+	_check(resolution_option.get_item_metadata(resolution_option.selected) == Vector2i.ZERO,
+			"resolution picker syncs on open")
 	_check(subtitles_check.button_pressed and is_equal_approx(subtitle_size_slider.value, 1.0),
 			"menu syncs subtitle settings on open")
 	(menu.get_node("%BackButton") as Button).pressed.emit()

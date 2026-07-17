@@ -347,3 +347,16 @@ Automated: covered inside `tests/ui/settings_test.tscn`.
 - [ ] Lock-on hold ON: hold middle mouse to stay locked (marker up); release and the lock
       plus marker drop instantly.
 - [ ] Both modes survive a quit and relaunch.
+
+### Window resolution (§17.3)
+
+Automated (storage + menu wiring): inside `tests/ui/settings_test.tscn`; the actual window
+resize is manual (headless display ignores window ops, same as fullscreen/VSync).
+
+- [ ] Settings shows a "Window resolution" dropdown: "Default" plus common sizes, listing
+      only sizes that fit your screen.
+- [ ] Picking a size in windowed mode resizes and RE-CENTERS the window immediately.
+- [ ] Fullscreen ON ignores the picker (native size); turning fullscreen OFF returns to the
+      picked size.
+- [ ] "Default" leaves the window exactly as the project ships it (no resize on boot).
+- [ ] The choice survives a quit and relaunch.

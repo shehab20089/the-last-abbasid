@@ -19,6 +19,7 @@ signal closed
 @onready var _subtitle_size_slider: HSlider = %SubtitleSizeSlider
 @onready var _sprint_toggle_check: CheckButton = %SprintToggleCheck
 @onready var _lock_on_hold_check: CheckButton = %LockOnHoldCheck
+@onready var _resolution_option: OptionButton = %ResolutionOption
 @onready var _back_button: Button = %BackButton
 
 func _ready() -> void:
@@ -36,8 +37,24 @@ func _ready() -> void:
 	_subtitle_size_slider.value_changed.connect(func(value: float) -> void: GameSettings.set_subtitle_scale(value))
 	_sprint_toggle_check.toggled.connect(func(pressed: bool) -> void: GameSettings.set_sprint_toggle(pressed))
 	_lock_on_hold_check.toggled.connect(func(pressed: bool) -> void: GameSettings.set_lock_on_hold(pressed))
+	_populate_resolutions()
+	_resolution_option.item_selected.connect(func(index: int) -> void:
+		GameSettings.set_resolution(_resolution_option.get_item_metadata(index)))
 	_back_button.pressed.connect(close)
 	_sync_from_settings()
+
+## Windowed sizes that fit the current screen (§17.3); "Default" is the
+## ZERO sentinel — the project's own window size, never applied.
+func _populate_resolutions() -> void:
+	_resolution_option.clear()
+	_resolution_option.add_item(tr("Default"))
+	_resolution_option.set_item_metadata(0, Vector2i.ZERO)
+	var screen_size: Vector2i = DisplayServer.screen_get_size()
+	for candidate: Vector2i in GameSettings.SUPPORTED_RESOLUTIONS:
+		if screen_size.x > 0 and (candidate.x > screen_size.x or candidate.y > screen_size.y):
+			continue
+		_resolution_option.add_item("%d x %d" % [candidate.x, candidate.y])
+		_resolution_option.set_item_metadata(_resolution_option.item_count - 1, candidate)
 
 func open() -> void:
 	_sync_from_settings()
@@ -62,3 +79,8 @@ func _sync_from_settings() -> void:
 	_subtitle_size_slider.set_value_no_signal(GameSettings.subtitle_scale)
 	_sprint_toggle_check.set_pressed_no_signal(GameSettings.sprint_toggle)
 	_lock_on_hold_check.set_pressed_no_signal(GameSettings.lock_on_hold)
+	_resolution_option.select(0)
+	for index: int in _resolution_option.item_count:
+		if _resolution_option.get_item_metadata(index) == GameSettings.resolution:
+			_resolution_option.select(index)
+			break

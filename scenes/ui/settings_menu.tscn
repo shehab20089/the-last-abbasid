@@ -212,6 +212,20 @@ text = "VSync"
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="ResolutionRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/ResolutionRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Window resolution"
+
+[node name="ResolutionOption" type="OptionButton" parent="Panel/Margin/Scroll/Layout/ResolutionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
 [node name="SubtitlesRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
