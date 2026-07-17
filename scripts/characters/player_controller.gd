@@ -26,6 +26,8 @@ const PARRY_TIME_DIP_SECONDS: float = 0.12
 var _camera_rig: CameraRig
 var _last_move_direction: Vector3 = Vector3.FORWARD
 var _spawn_transform: Transform3D
+## §18 toggle-mode sprint intent; cleared whenever the Sprint state exits.
+var _sprint_toggled: bool = false
 
 func _ready() -> void:
 	if stats == null:
@@ -46,8 +48,20 @@ func _physics_process(delta: float) -> void:
 	rig.update_locomotion(get_horizontal_speed())
 
 func _unhandled_input(event: InputEvent) -> void:
+	# §18 hold-or-toggle: lock-on is a toggle by default; in hold mode the
+	# lock lives exactly as long as the button is down.
 	if event.is_action_pressed(&"lock_on"):
-		targeting.toggle_lock()
+		if GameSettings.lock_on_hold:
+			if not targeting.is_locked():
+				targeting.toggle_lock()
+		else:
+			targeting.toggle_lock()
+	elif event.is_action_released(&"lock_on") and GameSettings.lock_on_hold:
+		targeting.clear_target()
+	# §18: in toggle mode a sprint tap arms/disarms the intent; states read
+	# wants_sprint() and any sprint exit disarms it (predictable re-tap).
+	if event.is_action_pressed(&"sprint") and GameSettings.sprint_toggle:
+		_sprint_toggled = not _sprint_toggled
 	if event.is_action_pressed(&"interact"):
 		# Interaction only from neutral states (§9.5 interaction lock; the
 		# rest animation state can replace this gate later).
@@ -58,6 +72,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func get_move_input() -> Vector2:
 	return Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+
+## Sprint intent under either §18 input mode (states poll this).
+func wants_sprint() -> bool:
+	if GameSettings.sprint_toggle:
+		return _sprint_toggled
+	return Input.is_action_pressed(&"sprint")
+
+func clear_sprint_toggle() -> void:
+	_sprint_toggled = false
 
 ## Camera-relative direction on the ground plane. Length follows input
 ## magnitude (<= 1) so analog sticks scale speed.

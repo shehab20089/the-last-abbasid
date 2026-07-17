@@ -17,6 +17,8 @@ signal closed
 @onready var _vsync_check: CheckButton = %VsyncCheck
 @onready var _subtitles_check: CheckButton = %SubtitlesCheck
 @onready var _subtitle_size_slider: HSlider = %SubtitleSizeSlider
+@onready var _sprint_toggle_check: CheckButton = %SprintToggleCheck
+@onready var _lock_on_hold_check: CheckButton = %LockOnHoldCheck
 @onready var _back_button: Button = %BackButton
 
 func _ready() -> void:
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_vsync_check.toggled.connect(func(pressed: bool) -> void: GameSettings.set_vsync(pressed))
 	_subtitles_check.toggled.connect(func(pressed: bool) -> void: GameSettings.set_subtitles_enabled(pressed))
 	_subtitle_size_slider.value_changed.connect(func(value: float) -> void: GameSettings.set_subtitle_scale(value))
+	_sprint_toggle_check.toggled.connect(func(pressed: bool) -> void: GameSettings.set_sprint_toggle(pressed))
+	_lock_on_hold_check.toggled.connect(func(pressed: bool) -> void: GameSettings.set_lock_on_hold(pressed))
 	_back_button.pressed.connect(close)
 	_sync_from_settings()
 
@@ -56,3 +60,5 @@ func _sync_from_settings() -> void:
 	_vsync_check.set_pressed_no_signal(GameSettings.vsync)
 	_subtitles_check.set_pressed_no_signal(GameSettings.subtitles_enabled)
 	_subtitle_size_slider.set_value_no_signal(GameSettings.subtitle_scale)
+	_sprint_toggle_check.set_pressed_no_signal(GameSettings.sprint_toggle)
+	_lock_on_hold_check.set_pressed_no_signal(GameSettings.lock_on_hold)

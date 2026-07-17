@@ -23,6 +23,10 @@ var vsync: bool = true
 ## authored subtitle font size.
 var subtitles_enabled: bool = true
 var subtitle_scale: float = 1.0
+## Input accessibility (§18 hold-or-toggle): defaults match the original
+## behavior — sprint is hold, lock-on is toggle.
+var sprint_toggle: bool = false
+var lock_on_hold: bool = false
 
 const SUBTITLE_SCALE_MIN: float = 0.8
 const SUBTITLE_SCALE_MAX: float = 1.6
@@ -89,6 +93,14 @@ func set_subtitle_scale(value: float) -> void:
 	subtitle_scale = clampf(value, SUBTITLE_SCALE_MIN, SUBTITLE_SCALE_MAX)
 	_persist()
 
+func set_sprint_toggle(value: bool) -> void:
+	sprint_toggle = value
+	_persist()
+
+func set_lock_on_hold(value: bool) -> void:
+	lock_on_hold = value
+	_persist()
+
 func set_locale(value: String) -> void:
 	if not SUPPORTED_LOCALES.has(value):
 		push_warning("GameSettings: unsupported locale '%s' ignored." % value)
@@ -121,6 +133,8 @@ func save_settings() -> void:
 	config.set_value(SECTION, "vsync", vsync)
 	config.set_value(SECTION, "subtitles_enabled", subtitles_enabled)
 	config.set_value(SECTION, "subtitle_scale", subtitle_scale)
+	config.set_value(SECTION, "sprint_toggle", sprint_toggle)
+	config.set_value(SECTION, "lock_on_hold", lock_on_hold)
 	config.set_value(SECTION, "locale", locale)
 	var error: Error = config.save(SETTINGS_PATH)
 	if error != OK:
@@ -142,6 +156,8 @@ func load_settings() -> void:
 	subtitles_enabled = bool(config.get_value(SECTION, "subtitles_enabled", subtitles_enabled))
 	subtitle_scale = clampf(float(config.get_value(SECTION, "subtitle_scale", subtitle_scale)),
 			SUBTITLE_SCALE_MIN, SUBTITLE_SCALE_MAX)
+	sprint_toggle = bool(config.get_value(SECTION, "sprint_toggle", sprint_toggle))
+	lock_on_hold = bool(config.get_value(SECTION, "lock_on_hold", lock_on_hold))
 	var loaded_locale: String = str(config.get_value(SECTION, "locale", locale))
 	if SUPPORTED_LOCALES.has(loaded_locale):
 		locale = loaded_locale
@@ -158,6 +174,8 @@ func reset_to_defaults() -> void:
 	vsync = true
 	subtitles_enabled = true
 	subtitle_scale = 1.0
+	sprint_toggle = false
+	lock_on_hold = false
 	locale = "en"
 	apply_all()
 	_persist()

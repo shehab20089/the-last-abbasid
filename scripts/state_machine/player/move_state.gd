@@ -10,7 +10,7 @@ func physics_update(delta: float) -> void:
 		if player.get_horizontal_speed() < 0.1:
 			state_machine.transition_to(&"Idle")
 		return
-	if Input.is_action_pressed(&"sprint") and not player.stamina.is_depleted:
+	if player.wants_sprint() and not player.stamina.is_depleted:
 		state_machine.transition_to(&"Sprint")
 		return
 	player.move_with_input(move_input, player.stats.move_speed, delta)

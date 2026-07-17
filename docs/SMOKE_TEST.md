@@ -333,3 +333,17 @@ Automated: covered inside `tests/movement/movement_smoke_test.tscn`.
       marker disappears immediately.
 - [ ] Camera spins so the target goes off-screen behind you: no marker ghost remains on screen.
 - [ ] Pause mid-lock: the marker freezes with the world and is correct again on resume.
+
+### Hold-or-toggle input modes (§18)
+
+Automated: covered inside `tests/ui/settings_test.tscn`.
+
+- [ ] The settings panel scrolls (mouse wheel; keyboard/controller focus auto-scrolls rows
+      into view) and shows two new rows: "Sprint: toggle mode" and "Lock-on: hold mode",
+      both OFF by default — with them off, sprint and lock-on feel exactly as before.
+- [ ] Sprint toggle ON: tap Shift once while moving — you sprint without holding anything;
+      tap again to drop to a walk. Stopping, attacking, or getting hit also ends it, and
+      sprinting again needs a fresh tap.
+- [ ] Lock-on hold ON: hold middle mouse to stay locked (marker up); release and the lock
+      plus marker drop instantly.
+- [ ] Both modes survive a quit and relaunch.

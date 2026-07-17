@@ -108,5 +108,20 @@ drawing only — the U4 UI-skin asset replaces the `_draw`, nothing else. Verifi
 movement suite: hidden while unlocked, shows on lock, tracks the target's screen position
 (0 px error), hides on release.
 
+**M7 progress — §18 hold-or-toggle input modes** (the last small unblocked accessibility
+item): `GameSettings.sprint_toggle` (default off = hold, the original feel) and
+`lock_on_hold` (default off = toggle, the original feel), persisted like everything else,
+with two new settings rows. Sprint states poll `player.wants_sprint()` — held action, or
+the armed toggle intent in toggle mode; a sprint tap arms/disarms it and ANY Sprint-state
+exit (stopping, attacking, staggering) disarms, so sprinting again is always an explicit
+re-tap, never a surprise. Lock-on in hold mode locks on press and releases with the button
+(`_unhandled_input` branches; the marker and camera behavior ride along untouched). The
+settings panel now scrolls (`ScrollContainer`, `follow_focus` for §25.4 controller nav) so
+current and future §17.3 rows fit any window height. Verified live in the settings suite:
+tap-sprint without holding + second-tap cancel, hold-lock press/release, persistence, menu
+wiring. Unblocked §18 work is now done; the remaining §18 items wait on their systems
+(shake/vibration sliders, assist presets after the Standard balance pass, UI scaling with
+the real UI skin).
+
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
 `tests/animation/visual_swap_test.tscn`.

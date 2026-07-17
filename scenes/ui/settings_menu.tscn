@@ -49,26 +49,32 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 26
 theme_override_constants/margin_bottom = 20
 
-[node name="Layout" type="VBoxContainer" parent="Panel/Margin"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin"]
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Layout" type="VBoxContainer" parent="Panel/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="Panel/Margin/Layout"]
+[node name="TitleLabel" type="Label" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.788235, 0.635294, 0.152941, 1)
 theme_override_font_sizes/font_size = 26
 text = "SETTINGS"
 horizontal_alignment = 1
 
-[node name="MasterRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="MasterRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/MasterRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/MasterRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Master volume"
 
-[node name="MasterSlider" type="HSlider" parent="Panel/Margin/Layout/MasterRow"]
+[node name="MasterSlider" type="HSlider" parent="Panel/Margin/Scroll/Layout/MasterRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
@@ -78,15 +84,15 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="EffectsRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="EffectsRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/EffectsRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/EffectsRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Effects volume"
 
-[node name="EffectsSlider" type="HSlider" parent="Panel/Margin/Layout/EffectsRow"]
+[node name="EffectsSlider" type="HSlider" parent="Panel/Margin/Scroll/Layout/EffectsRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
@@ -96,15 +102,15 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="DialogueRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="DialogueRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/DialogueRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/DialogueRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Dialogue volume"
 
-[node name="DialogueSlider" type="HSlider" parent="Panel/Margin/Layout/DialogueRow"]
+[node name="DialogueSlider" type="HSlider" parent="Panel/Margin/Scroll/Layout/DialogueRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
@@ -114,15 +120,15 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="AmbienceRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="AmbienceRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/AmbienceRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/AmbienceRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Vocal ambience volume"
 
-[node name="AmbienceSlider" type="HSlider" parent="Panel/Margin/Layout/AmbienceRow"]
+[node name="AmbienceSlider" type="HSlider" parent="Panel/Margin/Scroll/Layout/AmbienceRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
@@ -132,15 +138,15 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="MouseRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="MouseRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/MouseRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/MouseRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Mouse sensitivity"
 
-[node name="MouseSensSlider" type="HSlider" parent="Panel/Margin/Layout/MouseRow"]
+[node name="MouseSensSlider" type="HSlider" parent="Panel/Margin/Scroll/Layout/MouseRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
@@ -151,15 +157,15 @@ max_value = 3.0
 step = 0.1
 value = 1.0
 
-[node name="StickRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="StickRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/StickRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/StickRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Controller sensitivity"
 
-[node name="StickSensSlider" type="HSlider" parent="Panel/Margin/Layout/StickRow"]
+[node name="StickSensSlider" type="HSlider" parent="Panel/Margin/Scroll/Layout/StickRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
@@ -170,63 +176,63 @@ max_value = 3.0
 step = 0.1
 value = 1.0
 
-[node name="InvertRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="InvertRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/InvertRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/InvertRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Invert camera Y"
 
-[node name="InvertYCheck" type="CheckButton" parent="Panel/Margin/Layout/InvertRow"]
+[node name="InvertYCheck" type="CheckButton" parent="Panel/Margin/Scroll/Layout/InvertRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="FullscreenRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="FullscreenRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/FullscreenRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/FullscreenRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Fullscreen"
 
-[node name="FullscreenCheck" type="CheckButton" parent="Panel/Margin/Layout/FullscreenRow"]
+[node name="FullscreenCheck" type="CheckButton" parent="Panel/Margin/Scroll/Layout/FullscreenRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="VsyncRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="VsyncRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/VsyncRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/VsyncRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "VSync"
 
-[node name="VsyncCheck" type="CheckButton" parent="Panel/Margin/Layout/VsyncRow"]
+[node name="VsyncCheck" type="CheckButton" parent="Panel/Margin/Scroll/Layout/VsyncRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SubtitlesRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="SubtitlesRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/SubtitlesRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/SubtitlesRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Subtitles"
 
-[node name="SubtitlesCheck" type="CheckButton" parent="Panel/Margin/Layout/SubtitlesRow"]
+[node name="SubtitlesCheck" type="CheckButton" parent="Panel/Margin/Scroll/Layout/SubtitlesRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SubtitleSizeRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+[node name="SubtitleSizeRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Layout/SubtitleSizeRow"]
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/SubtitleSizeRow"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Subtitle size"
 
-[node name="SubtitleSizeSlider" type="HSlider" parent="Panel/Margin/Layout/SubtitleSizeRow"]
+[node name="SubtitleSizeSlider" type="HSlider" parent="Panel/Margin/Scroll/Layout/SubtitleSizeRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
@@ -237,11 +243,35 @@ max_value = 1.6
 step = 0.1
 value = 1.0
 
-[node name="Spacer" type="Control" parent="Panel/Margin/Layout"]
+[node name="SprintToggleRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/SprintToggleRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Sprint: toggle mode"
+
+[node name="SprintToggleCheck" type="CheckButton" parent="Panel/Margin/Scroll/Layout/SprintToggleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LockOnHoldRow" type="HBoxContainer" parent="Panel/Margin/Scroll/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Scroll/Layout/LockOnHoldRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Lock-on: hold mode"
+
+[node name="LockOnHoldCheck" type="CheckButton" parent="Panel/Margin/Scroll/Layout/LockOnHoldRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="Panel/Margin/Scroll/Layout"]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
-[node name="BackButton" type="Button" parent="Panel/Margin/Layout"]
+[node name="BackButton" type="Button" parent="Panel/Margin/Scroll/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Back"
