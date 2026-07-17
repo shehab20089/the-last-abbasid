@@ -311,7 +311,21 @@ rig API, plus the runtime EnemyProfile path).
 - [ ] Console shows no missing-clip warnings for a complete asset (a partial asset lists the
       clips it still needs — cosmetic degradation only).
 
-### Subtitle accessibility settings (§17.3, §18)
+### C1 Defender combat-clip pass (§19.2)
+
+Automated: clip lengths/track counts via `godot --headless -s tools/check_clips.gd`;
+motion sanity via `tools/profile_clips.gd` (root + wrist curves — catches a wrong file
+that has the right name). Review scene: run
+`scenes/levels/test_levels/art_review.tscn` — cycles every clip on the C1 model with a
+NOW PLAYING label.
+
+- [ ] Light attack reads as a committed sword cut (lean + arm sweep + robe flare), not a jog.
+- [ ] Heavy attack: overhead wind-up, then the follow-through — clearly slower than light.
+- [ ] Dodge: a real ground roll, over in under half a second of gameplay time.
+- [ ] Flinch on taking a hit: shoulders recoil with a brace step (State: Hit in the debug HUD).
+- [ ] Heal (R, only when damaged): flask charge spends, hand rises to the mouth over ~1.1 s.
+- [ ] Death: the two-stage collapse plays over ~1.9 s of the 2 s respawn delay — near-natural
+      speed, not a blink — then respawn releases back to locomotion.
 
 Automated: covered inside `tests/ui/settings_test.tscn`.
 

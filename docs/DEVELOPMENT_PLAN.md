@@ -181,5 +181,23 @@ verify commercial terms; step 0 is a one-scene reference mix for Shehab's palett
 sign-off). With this, all unblocked solo work is exhausted — next actions are Shehab's:
 playthrough (M6 balancing + m3/m4/m5 tags), first art or audio assets, or gamepad QA.
 
+**M7 progress — C1 combat clips fixed and live-verified** (closes the earlier
+"combat-clip retiming polish" note): motion-profiling the FBX masters
+(`tools/profile_clips.gd`) exposed that three Mixamo downloads were the WRONG animations
+under the right names — swing was a run cycle, flinch a block idle, death_fall a drinking
+motion (cause: Mixamo's genre filter panel overlays the result cards; a card click landed
+on the Skinning Test checkbox and the download exported the still-applied previous
+animation — protocol now: dismiss the panel, verify the right-panel title before every
+download). All three redownloaded genuine; GLB reassembled (assemble_v6) with NLA strip
+trims so clip length ≈ gameplay window: swing 1.23 s, heavy 1.53 s, dodge_roll 1.33 s,
+flinch 0.73 s, heal_drink 2.23 s, death_fall 3.53 s (all 112 tracks,
+`tools/check_clips.gd`). `dead_state.gd` now spreads the fall over min(1.9, respawn−0.1) s
+so the two-stage collapse reads near-natural instead of 4×. Verified by playing the game
+via computer-use (movement arena vs the guard soldier): real slash + overhead heavy +
+ground-roll dodge on screen, State: Hit flinch from a genuine enemy hit, R-heal spending a
+flask charge mid-fight (correctly refused at full health), full death→respawn cycle with
+enemy reset, lock-on marker, enemy telegraph/hit tints on the shared rig. Full regression
+22/22 suites green.
+
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
 `tests/animation/visual_swap_test.tscn`.

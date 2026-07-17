@@ -10,7 +10,9 @@ func enter(_message: Dictionary = {}) -> void:
 	player.defense.reset_flags()
 	player.targeting.clear_target()
 	player.set_shield_visible(false)
-	player.rig.play_action(&"death_fall", 0.9, true)
+	# Spread the fall over most of the respawn delay so the real death clip
+	# (a two-stage collapse) reads at near-natural speed instead of 4x.
+	player.rig.play_action(&"death_fall", minf(1.9, player.stats.respawn_delay_seconds - 0.1), true)
 
 func physics_update(delta: float) -> void:
 	player.decelerate(delta)
