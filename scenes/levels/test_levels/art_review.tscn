@@ -1,10 +1,12 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/characters/c1_defender/c1_defender.glb" id="1_c1"]
 [ext_resource type="PackedScene" path="res://scenes/characters/shared/humanoid_rig.tscn" id="2_rig"]
+[ext_resource type="PackedScene" path="res://assets/characters/c1_defender/c1_defender_rigged.glb" id="3_rigged"]
+[ext_resource type="Script" path="res://tools/art_review.gd" id="4_review"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
-size = Vector3(8, 0.1, 8)
+size = Vector3(10, 0.1, 8)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
 albedo_color = Color(0.32, 0.29, 0.24, 1)
@@ -26,6 +28,7 @@ ambient_light_source = 3
 tonemap_mode = 2
 
 [node name="ArtReview" type="Node3D"]
+script = ExtResource("4_review")
 
 [node name="Floor" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
@@ -41,12 +44,14 @@ shadow_enabled = true
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_dusk")
 
-[node name="C1Defender" parent="." instance=ExtResource("1_c1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 0)
+[node name="C1Static" parent="." instance=ExtResource("1_c1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, 0)
 
 [node name="Mannequin" parent="." instance=ExtResource("2_rig")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0, 0)
+
+[node name="C1Rigged" parent="." instance=ExtResource("3_rigged")]
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 3.6)
 current = true

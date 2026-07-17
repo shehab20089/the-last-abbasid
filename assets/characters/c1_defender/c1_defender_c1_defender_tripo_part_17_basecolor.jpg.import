@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgfws7q0jatpb"
-path="res://.godot/imported/c1_defender_c1_defender_tripo_part_17_basecolor.jpg-c8fe9e8419531bd6975ceb95dc69d401.ctex"
+path.s3tc="res://.godot/imported/c1_defender_c1_defender_tripo_part_17_basecolor.jpg-c8fe9e8419531bd6975ceb95dc69d401.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "54a7296db2edbdb21762a58f8cae8709"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/c1_defender/c1_defender_c1_defender_tripo_part_17_basecolor.jpg"
-dest_files=["res://.godot/imported/c1_defender_c1_defender_tripo_part_17_basecolor.jpg-c8fe9e8419531bd6975ceb95dc69d401.ctex"]
+dest_files=["res://.godot/imported/c1_defender_c1_defender_tripo_part_17_basecolor.jpg-c8fe9e8419531bd6975ceb95dc69d401.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

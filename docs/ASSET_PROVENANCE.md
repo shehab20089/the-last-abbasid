@@ -11,7 +11,8 @@ looked.
 
 | Sheet ID | File(s) in repo | Tool / source | Plan & license terms | Date | Prompt / source ref | §24.2 review | Notes |
 |---|---|---|---|---|---|---|---|
-| C1 | assets/characters/c1_defender/c1_defender.glb | Tripo Studio (image→3D v3.1 Smart Mesh + segmentation + 4K texture) | Starter plan, "Private Models · Commercial Use" (Shehab: paste exact ToS wording + link here) | 2026-07-17 | GPT-Image-2 hero front view (styleboard) | topology ✔ scale ✔ rig pending | 17,212 tris; shield/sword/hilt removed via segmentation; importer root_scale=1.8; UNRIGGED — Mixamo pass next; raw masters in D:\personal\abbasid-art\tripo\c1\ |
+| C1 mesh | (superseded by rigged GLB) | Tripo Studio (image→3D Smart Mesh + 4K texture, T-pose gen) | Starter plan, "Private Models · Commercial Use" (Shehab: paste exact ToS wording + link here) | 2026-07-17 | GPT-Image T-pose front view (styleboard) | topology ✔ scale ✔ | 17,212 tris; T-pose gen so no shield/sword baked; raw masters in D:\personal\abbasid-art\tripo\c1\ |
+| C1 rig+anim | assets/characters/c1_defender/c1_defender_rigged.glb | Mixamo (auto-rig humanoid) + Blender 5.2 headless assembly | Mixamo: Adobe account, royalty-free per Mixamo ToS (Shehab: confirm) | 2026-07-17 | 10 Mixamo clips (sword-and-shield idle/walk/run/slash×2/block/roll/impact/drinking/death) | rig ✔ skin ✔ anim ✔ | Skeleton 65 bones; 10 clips renamed to RigAnimations.CANONICAL_CLIPS; idle/walk/run loop; Tripo textures transplanted; importer root_scale=2.0. Assembly gotcha logged in [[c1-defender-pipeline]]: apply ROTATION-only in Blender (scale-apply breaks skin), bind NLA action_slot (Blender 5.2), scale via Godot root_scale |
 
 ## Style board (not shipped in the build, but log the generations that seed everything)
 
