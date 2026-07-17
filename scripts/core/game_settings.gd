@@ -1,9 +1,9 @@
 extends Node
 ## Autoload `GameSettings` — player-facing settings (GDD §17.3 foundation):
-## volumes, camera sensitivity, invert Y, fullscreen, VSync. Stored in
-## user://settings.cfg, deliberately separate from the gameplay save
-## (§25.3). Subtitles, camera shake, vibration, resolution, and remapping
-## join when their systems exist.
+## volumes, camera sensitivity, invert Y, fullscreen, VSync, subtitles
+## (§18: on/off + size). Stored in user://settings.cfg, deliberately
+## separate from the gameplay save (§25.3). Camera shake, vibration,
+## resolution, and remapping join when their systems exist.
 
 signal settings_changed
 
@@ -19,6 +19,13 @@ var stick_sensitivity_scale: float = 1.0
 var invert_y: bool = false
 var fullscreen: bool = false
 var vsync: bool = true
+## Subtitles (§17.3, §18): on by default; size is a scale on the HUD's
+## authored subtitle font size.
+var subtitles_enabled: bool = true
+var subtitle_scale: float = 1.0
+
+const SUBTITLE_SCALE_MIN: float = 0.8
+const SUBTITLE_SCALE_MAX: float = 1.6
 ## Localization foundation (§21.3, M6): en ships; ar strings join after the
 ## §5.2 language review. Config-file settable; the visible picker ships with
 ## reviewed content.
@@ -74,6 +81,14 @@ func set_vsync(value: bool) -> void:
 	_apply_vsync()
 	_persist()
 
+func set_subtitles_enabled(value: bool) -> void:
+	subtitles_enabled = value
+	_persist()
+
+func set_subtitle_scale(value: float) -> void:
+	subtitle_scale = clampf(value, SUBTITLE_SCALE_MIN, SUBTITLE_SCALE_MAX)
+	_persist()
+
 func set_locale(value: String) -> void:
 	if not SUPPORTED_LOCALES.has(value):
 		push_warning("GameSettings: unsupported locale '%s' ignored." % value)
@@ -104,6 +119,8 @@ func save_settings() -> void:
 	config.set_value(SECTION, "invert_y", invert_y)
 	config.set_value(SECTION, "fullscreen", fullscreen)
 	config.set_value(SECTION, "vsync", vsync)
+	config.set_value(SECTION, "subtitles_enabled", subtitles_enabled)
+	config.set_value(SECTION, "subtitle_scale", subtitle_scale)
 	config.set_value(SECTION, "locale", locale)
 	var error: Error = config.save(SETTINGS_PATH)
 	if error != OK:
@@ -122,6 +139,9 @@ func load_settings() -> void:
 	invert_y = bool(config.get_value(SECTION, "invert_y", invert_y))
 	fullscreen = bool(config.get_value(SECTION, "fullscreen", fullscreen))
 	vsync = bool(config.get_value(SECTION, "vsync", vsync))
+	subtitles_enabled = bool(config.get_value(SECTION, "subtitles_enabled", subtitles_enabled))
+	subtitle_scale = clampf(float(config.get_value(SECTION, "subtitle_scale", subtitle_scale)),
+			SUBTITLE_SCALE_MIN, SUBTITLE_SCALE_MAX)
 	var loaded_locale: String = str(config.get_value(SECTION, "locale", locale))
 	if SUPPORTED_LOCALES.has(loaded_locale):
 		locale = loaded_locale
@@ -136,6 +156,8 @@ func reset_to_defaults() -> void:
 	invert_y = false
 	fullscreen = false
 	vsync = true
+	subtitles_enabled = true
+	subtitle_scale = 1.0
 	locale = "en"
 	apply_all()
 	_persist()

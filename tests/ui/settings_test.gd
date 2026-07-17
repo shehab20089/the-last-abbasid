@@ -8,6 +8,7 @@ extends Node
 
 const ARENA_SCENE_PATH: String = "res://scenes/levels/test_levels/movement_arena.tscn"
 const SETTINGS_MENU_SCENE_PATH: String = "res://scenes/ui/settings_menu.tscn"
+const PLAYER_HUD_SCENE_PATH: String = "res://scenes/ui/player_hud.tscn"
 
 var _failures: int = 0
 var _menu_closed_seen: bool = false
@@ -35,16 +36,27 @@ func _test_sequence() -> void:
 	GameSettings.set_mouse_sensitivity_scale(1.8)
 	GameSettings.set_invert_y(true)
 	GameSettings.set_vsync(false)
+	GameSettings.set_subtitles_enabled(false)
+	GameSettings.set_subtitle_scale(5.0)
+	_check(is_equal_approx(GameSettings.subtitle_scale, GameSettings.SUBTITLE_SCALE_MAX),
+			"subtitle scale clamps to its range")
+	GameSettings.set_subtitle_scale(1.4)
 	# Trash the in-memory values, then reload from disk.
 	GameSettings.master_volume = 0.123
 	GameSettings.mouse_sensitivity_scale = 0.5
 	GameSettings.invert_y = false
 	GameSettings.vsync = true
+	GameSettings.subtitles_enabled = true
+	GameSettings.subtitle_scale = 1.0
 	GameSettings.load_settings()
 	_check(is_equal_approx(GameSettings.master_volume, 0.5) \
 			and is_equal_approx(GameSettings.mouse_sensitivity_scale, 1.8) \
-			and GameSettings.invert_y and not GameSettings.vsync,
+			and GameSettings.invert_y and not GameSettings.vsync \
+			and not GameSettings.subtitles_enabled \
+			and is_equal_approx(GameSettings.subtitle_scale, 1.4),
 			"settings persist to disk and reload")
+	GameSettings.set_subtitles_enabled(true)
+	GameSettings.set_subtitle_scale(1.0)
 	SaveManager.delete_save()
 	_check(FileAccess.file_exists(GameSettings.SETTINGS_PATH),
 			"settings file separate from the gameplay save")
@@ -62,10 +74,45 @@ func _test_sequence() -> void:
 	invert_check.button_pressed = false
 	_check(not GameSettings.invert_y, "toggle drives settings")
 	menu.closed.connect(func() -> void: _menu_closed_seen = true)
+	var subtitles_check: CheckButton = menu.get_node("%SubtitlesCheck") as CheckButton
+	subtitles_check.button_pressed = false
+	_check(not GameSettings.subtitles_enabled, "subtitles toggle drives settings")
+	var subtitle_size_slider: HSlider = menu.get_node("%SubtitleSizeSlider") as HSlider
+	subtitle_size_slider.value = 1.5
+	_check(is_equal_approx(GameSettings.subtitle_scale, 1.5), "subtitle size slider drives settings")
+	GameSettings.set_subtitles_enabled(true)
+	GameSettings.set_subtitle_scale(1.0)
 	menu.open()
+	_check(subtitles_check.button_pressed and is_equal_approx(subtitle_size_slider.value, 1.0),
+			"menu syncs subtitle settings on open")
 	(menu.get_node("%BackButton") as Button).pressed.emit()
 	_check(not menu.visible and _menu_closed_seen, "back closes the menu")
 	menu.queue_free()
+	await _wait(0.2)
+
+	# --- Subtitles honor the settings live in the HUD (§17.3, §18).
+	var hud: CanvasLayer = (load(PLAYER_HUD_SCENE_PATH) as PackedScene).instantiate() as CanvasLayer
+	add_child(hud)
+	await _wait(0.1)
+	var subtitle_label: Label = hud.get_node("%SubtitleLabel") as Label
+	var base_size: int = subtitle_label.get_theme_font_size(&"font_size")
+	hud.show_narrative_lines(PackedStringArray(["Tester: subtitles readable"]))
+	await _wait(0.2)
+	_check(subtitle_label.visible and subtitle_label.text == "Tester: subtitles readable",
+			"subtitle line shows while enabled")
+	GameSettings.set_subtitle_scale(1.5)
+	_check(subtitle_label.get_theme_font_size(&"font_size") == roundi(base_size * 1.5),
+			"subtitle size applies live while a line is up")
+	GameSettings.set_subtitles_enabled(false)
+	_check(not subtitle_label.visible, "disabling subtitles hides the line immediately")
+	hud.show_narrative_lines(PackedStringArray(["Tester: this stays hidden"]))
+	await _wait(0.2)
+	_check(not subtitle_label.visible, "no subtitles while disabled")
+	GameSettings.set_subtitles_enabled(true)
+	GameSettings.set_subtitle_scale(1.0)
+	_check(subtitle_label.get_theme_font_size(&"font_size") == base_size,
+			"subtitle size restores with the setting")
+	hud.queue_free()
 	await _wait(0.2)
 
 	# --- Live camera consumption (arena).

@@ -82,5 +82,19 @@ the M7 section. Remaining M7: produce/import the real P0 assets per ART_ASSET_LI
 board → characters → retarget), §20.4 animation events when authored clips land, audio pass
 (§21 list), accessibility (§18), controller QA (physical gamepad), profiling, playtests.
 
+**M7 progress — subtitle accessibility settings** (§17.3 "subtitles on or off; subtitle
+size" + two §18 bullets; the items deferred since the M5 narrative pass). `GameSettings`
+gains `subtitles_enabled` (default ON) and `subtitle_scale` (0.8–1.6, clamped), persisted in
+settings.cfg like everything else; the settings menu gains the toggle and the size slider
+(panel grown to fit); the PlayerHud applies both live through `settings_changed` — size
+scales the authored subtitle font size, disabling hides the current line instantly, and
+narrative pacing runs unchanged while display is suppressed (one-shot triggers behave
+identically with subtitles off). Speaker labels were already part of every line (§18).
+Verified inside the settings suite: clamping, persistence roundtrip, menu wiring both ways,
+and the live HUD behavior (show/scale/hide/restore). Still deferred with their systems:
+camera-shake and vibration sliders (no shake/rumble systems exist yet), resolution picker,
+remapping, §18 assist presets (Story/Veteran derive from the Standard balance — after the
+balancing pass), lock-on/sprint toggle-vs-hold, high-contrast lock-on marker.
+
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
 `tests/animation/visual_swap_test.tscn`.

@@ -35,9 +35,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -250.0
-offset_top = -240.0
+offset_top = -285.0
 offset_right = 250.0
-offset_bottom = 240.0
+offset_bottom = 285.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -205,6 +205,37 @@ text = "VSync"
 [node name="VsyncCheck" type="CheckButton" parent="Panel/Margin/Layout/VsyncRow"]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="SubtitlesRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/SubtitlesRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Subtitles"
+
+[node name="SubtitlesCheck" type="CheckButton" parent="Panel/Margin/Layout/SubtitlesRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SubtitleSizeRow" type="HBoxContainer" parent="Panel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Layout/SubtitleSizeRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Subtitle size"
+
+[node name="SubtitleSizeSlider" type="HSlider" parent="Panel/Margin/Layout/SubtitleSizeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.8
+max_value = 1.6
+step = 0.1
+value = 1.0
 
 [node name="Spacer" type="Control" parent="Panel/Margin/Layout"]
 custom_minimum_size = Vector2(0, 8)

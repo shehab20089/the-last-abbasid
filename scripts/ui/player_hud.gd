@@ -27,9 +27,13 @@ var _boss_health: HealthComponent = null
 ## Generation counters cancel a running sequence when a newer push arrives.
 var _subtitle_generation: int = 0
 var _objective_generation: int = 0
+var _subtitle_base_font_size: int = 16
 
 func _ready() -> void:
 	add_to_group(&"narrative_ui")
+	_subtitle_base_font_size = _subtitle_label.get_theme_font_size(&"font_size")
+	_apply_subtitle_settings()
+	GameSettings.settings_changed.connect(_apply_subtitle_settings)
 	var player: PlayerController = get_node_or_null(player_path) as PlayerController
 	if player == null:
 		push_warning("PlayerHud: player_path not set; bars will not update.")
@@ -48,14 +52,25 @@ func show_narrative_lines(lines: PackedStringArray) -> void:
 	_run_subtitles(lines, _subtitle_generation)
 
 func _run_subtitles(lines: PackedStringArray, generation: int) -> void:
+	# Timing runs even with subtitles off (§17.3/§18) so narrative pacing is
+	# identical; only the display is suppressed.
 	for line: String in lines:
 		if generation != _subtitle_generation:
 			return
-		_subtitle_label.text = tr(line)
-		_subtitle_label.visible = true
+		if GameSettings.subtitles_enabled:
+			_subtitle_label.text = tr(line)
+			_subtitle_label.visible = true
 		var seconds: float = maxf(SUBTITLE_MIN_SECONDS, line.length() * SUBTITLE_PER_CHAR_SECONDS)
 		await get_tree().create_timer(seconds).timeout
 	if generation == _subtitle_generation:
+		_subtitle_label.visible = false
+
+## Subtitle accessibility settings (§17.3, §18): on/off + size scale,
+## applied live whenever settings change.
+func _apply_subtitle_settings() -> void:
+	_subtitle_label.add_theme_font_size_override(&"font_size",
+			roundi(_subtitle_base_font_size * GameSettings.subtitle_scale))
+	if not GameSettings.subtitles_enabled:
 		_subtitle_label.visible = false
 
 ## Objective banner (§17.1): shown briefly on change, then hidden.

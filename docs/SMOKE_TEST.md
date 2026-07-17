@@ -310,3 +310,15 @@ rig API, plus the runtime EnemyProfile path).
       hits, and shows its blade/shield in combat, with combat timing identical to before.
 - [ ] Console shows no missing-clip warnings for a complete asset (a partial asset lists the
       clips it still needs — cosmetic degradation only).
+
+### Subtitle accessibility settings (§17.3, §18)
+
+Automated: covered inside `tests/ui/settings_test.tscn`.
+
+- [ ] Settings (title or pause) shows two new rows: a Subtitles toggle (default ON) and a
+      Subtitle size slider (0.8×–1.6×).
+- [ ] Talk to the Wounded Soldier with subtitle size at 1.6×: the lines render visibly larger;
+      at 0.8× visibly smaller; the text never clips off-screen.
+- [ ] Toggle Subtitles OFF mid-conversation: the current line disappears instantly; further
+      talks show nothing, but objectives/prompts still work (only dialogue lines are affected).
+- [ ] Quit and relaunch: both settings are remembered.
