@@ -179,6 +179,13 @@ feed those images into every image-to-3D generation afterward. One board = consi
 **Integration contract (what makes a generated asset usable here):** GLB/glTF · humanoid
 skeleton compatible with retargeting · ~1.8 m scale, forward −Z · PBR textures ≤2K ·
 materials must accept the rig's tint/flash recoloring · combat clips either match AttackData
-timings or include §20.4 animation events. Import order per character: model → retarget
-skeleton → swap into `humanoid_rig.tscn` → rebuild `RigAnimations` clip names → run the
-19-suite regression (timing must not change until events take over).
+timings or include §20.4 animation events. The engine seam is BUILT (M7 visual swap): clips
+must use the `RigAnimations.CANONICAL_CLIPS` names (idle, walk, swing, heavy_swing,
+block_pose, dodge_roll, flinch, heal_drink, death_fall — the rig warns per missing clip and
+degrades cosmetically), weapon mounts are nodes NAMED `Blade`/`Shield` (e.g. under
+BoneAttachment3D hand sockets), and materials are picked up from mesh surfaces automatically.
+Import order per character: import GLB → retarget skeleton in the import dock → assign the
+scene as `visual_scene` (player rig export, or `EnemyProfile.visual_scene` for a variant
+.tres) → set the rig's `walk_reference_speed` to the clip's authored speed → run the full
+regression incl. `tests/animation/visual_swap_test.tscn` (timing must not change until
+events take over).

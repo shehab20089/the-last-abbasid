@@ -1,40 +1,178 @@
 class_name HumanoidRig
 extends Node3D
-## The shared placeholder character rig (GDD §19.2 one humanoid foundation)
-## and its animation controller (§22.9: one controlled source of animation
-## state). Player and enemies both instance this scene; gameplay code only
-## calls this API, so real character models + authored animations can
-## replace the internals without touching actors or states.
+## The shared character rig (GDD §19.2 one humanoid foundation) and its
+## animation controller (§22.9: one controlled source of animation state).
+## Player, enemies, and NPCs all instance this scene; gameplay code only
+## calls this API, so character models and authored animations swap in
+## without touching actors or states.
+##
+## Visual seam (M7 import pass, §19.2/§22.9): with visual_scene unset, the
+## built-in box mannequin plays the code-built RigAnimations library.
+## Assigning visual_scene — an imported character scene (GLB: Skeleton3D +
+## skinned meshes + an AnimationPlayer whose clips use the
+## RigAnimations.CANONICAL_CLIPS names, per docs/ART_ASSET_LIST.md) —
+## replaces the mannequin. Weapon mounts are discovered by node name
+## (Blade / Shield, e.g. under BoneAttachment3D sockets). Enemy variants
+## carry their model in EnemyProfile.visual_scene.
 ##
 ## Locomotion (idle/walk) runs automatically from update_locomotion();
 ## actions are one-shot clips, optionally time-scaled to gameplay durations
-## (AttackData stays the timing source of truth at placeholder stage).
+## (AttackData stays the timing source of truth until §20.4 animation
+## events land with authored clips).
 
 const FLASH_RESTORE_SECONDS: float = 0.2
 const BLADE_ACTIVE_COLOR: Color = Color(1.0, 0.95, 0.72)
-const WALK_CLIP_SPEED: float = 3.0  # m/s the walk cycle was authored for
 
 @export var base_color: Color = Color(0.45, 0.47, 0.35)
+## Imported character scene replacing the mannequin internals (null = the
+## placeholder mannequin). Swappable at runtime via set_visual_scene().
+@export var visual_scene: PackedScene = null
+## Speed (m/s) the walk clip was authored for; walk playback scales
+## against it. Retune per imported character if its cycle differs.
+@export var walk_reference_speed: float = 3.0
 
-@onready var _player: AnimationPlayer = $AnimationPlayer
-@onready var _blade: MeshInstance3D = $Hips/Torso/ShoulderR/ArmR/WeaponSocket/Blade
-@onready var _shield: MeshInstance3D = $Hips/Torso/ShoulderL/ArmL/ShieldSocket/Shield
-
-var _material: StandardMaterial3D = null
-var _blade_material: StandardMaterial3D = null
+var _player: AnimationPlayer = null
+var _visual_root: Node3D = null
+var _body_materials: Array[BaseMaterial3D] = []
+var _restore_colors: PackedColorArray = PackedColorArray()
+var _blade: Node3D = null
+var _shield: Node3D = null
+var _blade_material: BaseMaterial3D = null
 var _blade_base_color: Color = Color.WHITE
+## Bare clip name -> qualified animation key (handles imported libraries
+## that namespace their clips, e.g. "chars/idle").
+var _clip_names: Dictionary = {}
 var _tint_override: bool = false
+var _tint_color: Color = Color.WHITE
+var _identity_applied: bool = false
 var _flash_tween: Tween = null
 var _action_active: bool = false
 var _action_hold: bool = false
 var _current_clip: StringName = &""
+var _blade_shown: bool = false
+var _shield_shown: bool = false
 
 func _ready() -> void:
-	_player.add_animation_library(&"", RigAnimations.build_library())
-	_player.animation_finished.connect(_on_animation_finished)
-	_setup_materials()
-	set_blade_visible(false)
-	set_shield_visible(false)
+	if visual_scene != null:
+		set_visual_scene(visual_scene)
+	else:
+		_setup_mannequin()
+
+# --- Visual seam (M7) --------------------------------------------------------
+
+## Swaps the visible character for an imported scene. Reapplies identity
+## color (when one was set), tint, and blade/shield visibility, so it is
+## safe to call at spawn or at runtime.
+func set_visual_scene(scene: PackedScene) -> void:
+	if scene == null:
+		return
+	var instance: Node = scene.instantiate()
+	var root: Node3D = instance as Node3D
+	if root == null:
+		push_error("HumanoidRig: visual_scene root must be a Node3D; keeping current visual.")
+		instance.free()
+		return
+	visual_scene = scene
+	_teardown_current_visual()
+	add_child(root)
+	_visual_root = root
+	_bind_player(_find_animation_player(root))
+	_find_mounts(root)
+	_setup_materials(root)
+	_reapply_state()
+
+func _setup_mannequin() -> void:
+	_visual_root = self
+	var mannequin_player: AnimationPlayer = get_node_or_null(^"AnimationPlayer") as AnimationPlayer
+	if mannequin_player != null:
+		mannequin_player.add_animation_library(&"", RigAnimations.build_library())
+	_bind_player(mannequin_player)
+	_find_mounts(self)
+	_setup_materials(self)
+	# The mannequin's authored albedo is the export default; applying it
+	# keeps pre-M7 behavior (tweaked exports show immediately).
+	_apply_body_color(base_color)
+
+func _teardown_current_visual() -> void:
+	_kill_flash()
+	_body_materials.clear()
+	_restore_colors = PackedColorArray()
+	_clip_names.clear()
+	_blade = null
+	_shield = null
+	_blade_material = null
+	_action_active = false
+	_action_hold = false
+	_current_clip = &""
+	if _visual_root != null and _visual_root != self:
+		remove_child(_visual_root)
+		_visual_root.queue_free()
+	# The mannequin's internals are direct children of the rig scene.
+	for child_name: String in ["Hips", "AnimationPlayer"]:
+		var child: Node = get_node_or_null(NodePath(child_name))
+		if child != null:
+			remove_child(child)
+			child.queue_free()
+	_visual_root = null
+	_player = null
+
+func _bind_player(player: AnimationPlayer) -> void:
+	_player = player
+	if _player == null:
+		push_error("HumanoidRig: visual has no AnimationPlayer; actions will not play.")
+		return
+	if not _player.animation_finished.is_connected(_on_animation_finished):
+		_player.animation_finished.connect(_on_animation_finished)
+	_index_clips()
+	var missing: PackedStringArray = PackedStringArray()
+	for clip: StringName in RigAnimations.CANONICAL_CLIPS:
+		if not _clip_names.has(clip):
+			missing.append(String(clip))
+	if not missing.is_empty():
+		push_warning("HumanoidRig: visual is missing canonical clips: %s (see docs/ART_ASSET_LIST.md)."
+				% ", ".join(missing))
+
+func _index_clips() -> void:
+	_clip_names.clear()
+	for library_name: StringName in _player.get_animation_library_list():
+		var library: AnimationLibrary = _player.get_animation_library(library_name)
+		for clip_name: StringName in library.get_animation_list():
+			var qualified: StringName = clip_name if library_name == &"" \
+					else StringName(String(library_name) + "/" + String(clip_name))
+			if not _clip_names.has(clip_name):
+				_clip_names[clip_name] = qualified
+			_clip_names[qualified] = qualified
+
+func _find_animation_player(root: Node) -> AnimationPlayer:
+	var found: Array[Node] = root.find_children("*", "AnimationPlayer", true, false)
+	return found[0] as AnimationPlayer if not found.is_empty() else null
+
+func _find_mounts(root: Node) -> void:
+	_blade = root.find_child("Blade", true, false) as Node3D
+	_shield = root.find_child("Shield", true, false) as Node3D
+	_blade_material = null
+	if _blade == null:
+		return
+	var blade_mesh: MeshInstance3D = _blade as MeshInstance3D
+	if blade_mesh == null:
+		var blade_meshes: Array[Node] = _blade.find_children("*", "MeshInstance3D", true, false)
+		if not blade_meshes.is_empty():
+			blade_mesh = blade_meshes[0] as MeshInstance3D
+	if blade_mesh == null:
+		return
+	var source: BaseMaterial3D = _surface_material(blade_mesh, 0)
+	if source != null:
+		_blade_material = source.duplicate() as BaseMaterial3D
+		blade_mesh.set_surface_override_material(0, _blade_material)
+		_blade_base_color = _blade_material.albedo_color
+
+func _reapply_state() -> void:
+	if _identity_applied:
+		set_base_color(base_color)
+	if _tint_override:
+		_apply_albedo(_tint_color)
+	set_blade_visible(_blade_shown)
+	set_shield_visible(_shield_shown)
 
 # --- Animation API -----------------------------------------------------------
 
@@ -45,28 +183,30 @@ func update_locomotion(speed: float) -> void:
 	if speed < 0.2:
 		_play_clip(&"idle", 1.0)
 	else:
-		_play_clip(&"walk", clampf(speed / WALK_CLIP_SPEED, 0.6, 2.4))
+		_play_clip(&"walk", clampf(speed / maxf(walk_reference_speed, 0.1), 0.6, 2.4))
 
 ## Plays a one-shot clip. duration > 0 time-scales the clip to it; hold
 ## keeps the final pose (death) instead of resuming locomotion.
 func play_action(clip: StringName, duration: float = -1.0, hold: bool = false) -> void:
-	if not _player.has_animation(clip):
+	var resolved: StringName = _resolve_clip(clip)
+	if _player == null or not _player.has_animation(resolved):
 		push_warning("HumanoidRig: unknown clip '%s'." % clip)
 		return
 	_action_active = true
 	_action_hold = hold
 	var playback_scale: float = 1.0
 	if duration > 0.0:
-		var animation: Animation = _player.get_animation(clip)
+		var animation: Animation = _player.get_animation(resolved)
 		playback_scale = animation.length / maxf(duration, 0.05)
 	_player.speed_scale = playback_scale
-	_player.play(clip, 0.1)
+	_player.play(resolved, 0.1)
 	_current_clip = clip
 
 func clear_action() -> void:
 	_action_active = false
 	_action_hold = false
-	_player.speed_scale = 1.0
+	if _player != null:
+		_player.speed_scale = 1.0
 
 func is_action_active() -> bool:
 	return _action_active
@@ -74,11 +214,17 @@ func is_action_active() -> bool:
 func get_current_clip() -> StringName:
 	return _current_clip
 
+func _resolve_clip(clip: StringName) -> StringName:
+	return _clip_names.get(clip, clip)
+
 func _play_clip(clip: StringName, speed: float) -> void:
+	var resolved: StringName = _resolve_clip(clip)
+	if _player == null or not _player.has_animation(resolved):
+		return
 	_player.speed_scale = speed
 	if _current_clip != clip:
 		_current_clip = clip
-		_player.play(clip, 0.25)
+		_player.play(resolved, 0.25)
 
 func _on_animation_finished(_animation: StringName) -> void:
 	if _action_active and not _action_hold:
@@ -86,35 +232,44 @@ func _on_animation_finished(_animation: StringName) -> void:
 
 # --- Visual identity, tint, and flash ---------------------------------------
 
+## Identity color (§19.2 color grouping). On the mannequin this is the flat
+## body color; on imported characters it modulates the authored textures.
 func set_base_color(color: Color) -> void:
 	base_color = color
-	if _material != null and not _tint_override:
-		_material.albedo_color = color
+	_identity_applied = true
+	_apply_body_color(color)
+
+func _apply_body_color(color: Color) -> void:
+	for i: int in _restore_colors.size():
+		_restore_colors[i] = color
+	if not _tint_override:
+		_apply_albedo(color)
 
 ## Persistent tint (enemy telegraph, corpse gray) until clear_tint().
 func set_tint(color: Color) -> void:
 	_tint_override = true
+	_tint_color = color
 	_kill_flash()
-	if _material != null:
-		_material.albedo_color = color
+	_apply_albedo(color)
 
 func clear_tint() -> void:
 	_tint_override = false
 	_kill_flash()
-	if _material != null:
-		_material.albedo_color = base_color
+	_restore_albedo()
 
-## Brief impact flash, returning to the current tint or base color.
+## Brief impact flash, returning to the current tint or identity color.
 func flash(color: Color) -> void:
-	if _material == null:
+	if _body_materials.is_empty():
 		return
 	_kill_flash()
-	var restore: Color = _material.albedo_color if _tint_override else base_color
-	_material.albedo_color = color
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(_material, "albedo_color", restore, FLASH_RESTORE_SECONDS)
+	_apply_albedo(color)
+	_flash_tween = create_tween().set_parallel(true)
+	for i: int in _body_materials.size():
+		var restore: Color = _tint_color if _tint_override else _restore_colors[i]
+		_flash_tween.tween_property(_body_materials[i], "albedo_color", restore, FLASH_RESTORE_SECONDS)
 
 func set_blade_visible(shown: bool) -> void:
+	_blade_shown = shown
 	if _blade != null:
 		_blade.visible = shown
 
@@ -123,29 +278,50 @@ func set_blade_active(active: bool) -> void:
 		_blade_material.albedo_color = BLADE_ACTIVE_COLOR if active else _blade_base_color
 
 func set_shield_visible(shown: bool) -> void:
+	_shield_shown = shown
 	if _shield != null:
 		_shield.visible = shown
 
-func _setup_materials() -> void:
-	# One duplicated body material shared by all body meshes so tint/flash
-	# affect the whole figure; the blade keeps its own material.
-	var body_meshes: Array[MeshInstance3D] = []
-	_collect_meshes(self, body_meshes)
-	for mesh_instance: MeshInstance3D in body_meshes:
-		if mesh_instance == _blade or mesh_instance == _shield:
+func _apply_albedo(color: Color) -> void:
+	for material: BaseMaterial3D in _body_materials:
+		material.albedo_color = color
+
+func _restore_albedo() -> void:
+	for i: int in _body_materials.size():
+		_body_materials[i].albedo_color = _restore_colors[i]
+
+func _setup_materials(root: Node3D) -> void:
+	# Duplicate each distinct source material once (shared sources stay
+	# shared) so tint/flash recolor the whole figure; weapon mounts keep
+	# their own materials. Sources come from instance overrides or, as GLB
+	# imports author them, from the mesh surfaces themselves.
+	_body_materials.clear()
+	_restore_colors = PackedColorArray()
+	var meshes: Array[MeshInstance3D] = []
+	_collect_meshes(root, meshes)
+	var duplicated: Dictionary = {}
+	for mesh_instance: MeshInstance3D in meshes:
+		if _is_under(mesh_instance, _blade) or _is_under(mesh_instance, _shield):
 			continue
-		if _material == null:
-			var shared: StandardMaterial3D = mesh_instance.get_surface_override_material(0) as StandardMaterial3D
-			if shared == null:
+		for surface: int in mesh_instance.get_surface_override_material_count():
+			var source: BaseMaterial3D = _surface_material(mesh_instance, surface)
+			if source == null:
 				continue
-			_material = shared.duplicate() as StandardMaterial3D
-			_material.albedo_color = base_color
-		mesh_instance.set_surface_override_material(0, _material)
-	var blade_shared: StandardMaterial3D = _blade.get_surface_override_material(0) as StandardMaterial3D
-	if blade_shared != null:
-		_blade_material = blade_shared.duplicate() as StandardMaterial3D
-		_blade.set_surface_override_material(0, _blade_material)
-		_blade_base_color = _blade_material.albedo_color
+			var copy: BaseMaterial3D
+			if duplicated.has(source):
+				copy = duplicated[source]
+			else:
+				copy = source.duplicate() as BaseMaterial3D
+				duplicated[source] = copy
+				_body_materials.append(copy)
+				_restore_colors.append(copy.albedo_color)
+			mesh_instance.set_surface_override_material(surface, copy)
+
+func _surface_material(mesh_instance: MeshInstance3D, surface: int) -> BaseMaterial3D:
+	var source: Material = mesh_instance.get_surface_override_material(surface)
+	if source == null and mesh_instance.mesh != null:
+		source = mesh_instance.mesh.surface_get_material(surface)
+	return source as BaseMaterial3D
 
 func _collect_meshes(node: Node, into: Array[MeshInstance3D]) -> void:
 	for child: Node in node.get_children():
@@ -153,6 +329,16 @@ func _collect_meshes(node: Node, into: Array[MeshInstance3D]) -> void:
 		if mesh_instance != null:
 			into.append(mesh_instance)
 		_collect_meshes(child, into)
+
+func _is_under(node: Node, ancestor: Node) -> bool:
+	if ancestor == null:
+		return false
+	var walker: Node = node
+	while walker != null and walker != self:
+		if walker == ancestor:
+			return true
+		walker = walker.get_parent()
+	return false
 
 func _kill_flash() -> void:
 	if _flash_tween != null and _flash_tween.is_valid():

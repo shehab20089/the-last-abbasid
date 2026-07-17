@@ -52,6 +52,8 @@ func _ready() -> void:
 	# a waypoint located directly above its feet and stands still forever.
 	nav_agent.path_desired_distance = 1.0
 	nav_agent.target_desired_distance = 0.6
+	if profile.visual_scene != null:
+		rig.set_visual_scene(profile.visual_scene)  # M7 art swap (§19.2)
 	rig.set_base_color(profile.body_color)  # §19.2 identity via color grouping
 	orbit_direction = 1.0 if randf() < 0.5 else -1.0
 	receiver.hit_received.connect(_on_hit_received)

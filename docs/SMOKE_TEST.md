@@ -295,3 +295,18 @@ Automated: `tests/ui/credits_localization_test.tscn`.
       review): edit `%APPDATA%/Godot/app_userdata/The Last Abbasid/settings.cfg`, set
       `locale="ar"`, relaunch — UI strings still read in English (fallback), nothing breaks;
       set back to `en`.
+
+## Milestone 7 (in progress) — Art import seam
+
+Automated: `tests/animation/visual_swap_test.tscn` (an import-shaped character — skeleton,
+mesh-surface materials, namespaced clips, bone-attached weapon mounts — swapped through the
+rig API, plus the runtime EnemyProfile path).
+
+- [ ] With no real assets assigned yet, the game is UNCHANGED: mannequins everywhere, same
+      colors/telegraphs/flashes, all suites green (the seam must be invisible until used).
+- [ ] When the first real character lands (per docs/ART_ASSET_LIST.md): assign its scene as
+      `visual_scene` on the player rig (or `EnemyProfile.visual_scene` for a variant .tres),
+      press F5 — the model appears, plays idle/walk/attacks, tints on telegraphs, flashes on
+      hits, and shows its blade/shield in combat, with combat timing identical to before.
+- [ ] Console shows no missing-clip warnings for a complete asset (a partial asset lists the
+      clips it still needs — cosmetic degradation only).

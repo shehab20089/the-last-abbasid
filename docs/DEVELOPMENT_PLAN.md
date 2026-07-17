@@ -16,7 +16,7 @@ The GDD is the single source of truth; this file only tracks execution status.
 | M4 — Vertical slice encounter | Courtyard, checkpoint, two enemy types, healing, shortcut, save/load, HUD + pause | 🔎 feature-complete — pending Shehab's playthrough, then tag `m4-slice` |
 | M5 — Chapter content | Full district graybox, three enemy variants, narrative triggers, encounter placement | 🔎 feature-complete — pending Shehab's playthrough, then tag `m5-chapter` (runtime target note below) |
 | M6 — Boss & full alpha | Captain boss, arena, balancing, menus/settings, localization foundation | 🔨 in progress — boss, arena, chapter flow, credits + legal, localization foundation done; balancing awaits playthrough notes |
-| M7 — Beta polish | Final anim/audio, profiling, accessibility, controller polish, playtests | ⬜ |
+| M7 — Beta polish | Final anim/audio, profiling, accessibility, controller polish, playtests | 🔨 started — model import/retarget seam done; asset production + remaining polish open |
 | M8 — Release candidate | Final build, save migration lock, legal/licensing audit, release checklist | ⬜ |
 
 ## Conventions
@@ -58,4 +58,29 @@ The technical exit criteria (death/retry loop, checkpoint persistence) are autom
 
 **M6 progress — credits, legal notices, and the localization foundation are in.** The title screen gains Credits (§17.2's last required menu besides game-over, which the death transition already covers): historical-fiction note (§5.1), roles, and third-party notices pulled live from `Engine.get_license_text()` so the legal text can never drift from the shipped binary (the full copyright database audit belongs to M8). Localization foundation (§21.3, M6): a translation CSV (`localization/strings.csv`, en + ar columns) where ENGLISH SOURCE STRINGS ARE THEIR OWN KEYS — scene `Control` texts auto-translate through Godot's built-in mechanism with zero scene churn, dynamic strings (HUD prompt/objective/subtitles/boss name, intro and ending cards) route through `tr()` at their single assignment points, and missing Arabic entries fall back to the English source. `GameSettings.locale` persists in settings.cfg and applies at boot (deterministic regardless of OS language). Deliberate gaps: the ar column ships empty pending the §5.2 language review — machine-authored Arabic would violate the review policy — and the visible language picker joins the settings menu when reviewed content exists; NPC-name prompt composition ("Talk to X") localizes with the content pass. Remaining M6: chapter balancing against your playthrough notes (incl. the §26 runtime target).
 
-Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`.
+**M7 progress — the model import/retarget seam is in** (the "next code work" named at
+handoff; §19.2/§22.9, verified by `tests/animation/visual_swap_test.tscn`). `HumanoidRig`
+gains a `visual_scene` slot: assign an imported character scene (GLB shape — Skeleton3D +
+skinned meshes + an AnimationPlayer) and it replaces the box mannequin at ready or at
+runtime, behind the exact same API — so gameplay code, states, and tests never change when
+art lands. What the seam handles: clip lookup by canonical name across namespaced imported
+libraries (`RigAnimations.CANONICAL_CLIPS`; a missing clip = one setup warning + per-call
+warning, cosmetic degradation only, timing stays in AttackData); body materials discovered
+from mesh SURFACES (how GLB authors them) and duplicated once per distinct source so
+tint/telegraph/flash/identity recolor whole imported figures (shared sources stay shared;
+authored resources untouched); weapon mounts found by node name (`Blade`/`Shield`, e.g.
+under BoneAttachment3D hand sockets) with the blade-active highlight applied to the imported
+blade's material; `walk_reference_speed` export replaces the hardcoded walk-clip speed; and
+a runtime `set_visual_scene()` that re-applies identity color, tint, and blade/shield state
+across a swap. Enemy variants carry their model in data — `EnemyProfile.visual_scene`
+(null = mannequin), applied by the shared controller at spawn, so the Captain and every
+soldier get real models by editing .tres files (§22.7 variants-are-data). The mannequin path
+is bit-for-bit unchanged (same library, same colors, same timing — the full regression stays
+green with no scene edits). Docs updated: ART_ASSET_LIST integration contract now states the
+exact seam (canonical clip names, mount names, per-character import order); SMOKE_TEST gains
+the M7 section. Remaining M7: produce/import the real P0 assets per ART_ASSET_LIST (style
+board → characters → retarget), §20.4 animation events when authored clips land, audio pass
+(§21 list), accessibility (§18), controller QA (physical gamepad), profiling, playtests.
+
+Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
+`tests/animation/visual_swap_test.tscn`.

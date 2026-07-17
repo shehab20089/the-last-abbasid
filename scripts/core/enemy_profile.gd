@@ -57,3 +57,9 @@ extends Resource
 ## guards. Blocked hits drain it by their guard damage; depletion staggers.
 @export var guard_stamina: float = 0.0
 @export var gap_close_range: float = 4.5
+
+@export_group("M7 extensions")
+## Imported character scene for this variant (M7 art swap, §19.2 — see
+## docs/ART_ASSET_LIST.md integration contract). Null = the shared box
+## mannequin. Applied through HumanoidRig.set_visual_scene at spawn.
+@export var visual_scene: PackedScene

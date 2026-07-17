@@ -6,6 +6,14 @@ extends RefCounted
 ## replace this wholesale when character assets land (M7) — gameplay code
 ## only talks to the HumanoidRig API, so nothing else changes.
 
+## The clip names every character visual must provide (§20.2 reduced move
+## list). HumanoidRig warns at swap time when an imported scene lacks any;
+## missing clips degrade cosmetically (gameplay timing lives in data).
+const CANONICAL_CLIPS: Array[StringName] = [
+	&"idle", &"walk", &"swing", &"heavy_swing", &"block_pose",
+	&"dodge_roll", &"flinch", &"heal_drink", &"death_fall",
+]
+
 static func build_library() -> AnimationLibrary:
 	var library: AnimationLibrary = AnimationLibrary.new()
 	library.add_animation(&"idle", _idle())
