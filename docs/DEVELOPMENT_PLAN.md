@@ -150,6 +150,24 @@ clips — the Mixamo pass (FBX converted and waiting at
 until then the asset is deliberately NOT wired into any actor scene. Provenance rows
 logged (license wording confirmation on Shehab).
 
+**M7 progress — C1 rigged, animated, and PLAYABLE** (commits ba254c6, af555e7). The
+Defender is now the player: `assets/characters/c1_defender/c1_defender_rigged.glb` —
+Mixamo humanoid auto-rig (65 bones) + 10 sword-and-shield clips renamed to the canonical
+names, assembled with Blender 5.2 headless, single GLB with embedded 4K textures,
+importer root_scale 2.0. Wired via `HumanoidRig.visual_scene` on the player's rig instance
+(`scenes/characters/player/player.tscn`), with a new `visual_yaw_degrees=180` export
+(Mixamo faces +Z; game forward is −Z) and code-side loop flags on idle/walk/run/block_pose.
+LIVE-VERIFIED in the district via computer-use: idle/walk/attack animate, faces forward,
+stamina/HUD/interactions intact, enemies+NPCs stay mannequins. Full regression green (22
+suites). Pipeline gotchas + provenance logged (see docs/ASSET_PROVENANCE.md and memory
+c1-defender-pipeline: rotation-only Blender apply, NLA slot binding, scale via Godot).
+**Remaining for C1**: (1) weapons — he fights bare-handed; W1 sword + W2 shield are
+separate assets to socket onto hand bones; (2) combat-clip retiming polish — death_fall
+and heal_drink source clips are long (~8.9 s) so they look fast when time-scaled to the
+gameplay durations; (3) a full playthrough as the Defender; (4) Shehab: paste Tripo +
+Mixamo license wording into the provenance log. C2–C5 reuse this exact pipeline (same
+skeleton, clips re-target for free).
+
 **M7 progress — audio asset sheet authored** ([AUDIO_ASSET_LIST.md](AUDIO_ASSET_LIST.md),
 §21): the audio-production equivalent of the art sheet — content-policy hard rules (no
 instrumental soundtrack §21.1, nasheed-style ambience P2 + human review only, Arabic VO
