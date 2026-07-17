@@ -11,6 +11,8 @@ const PIP_EMPTY_COLOR: Color = Color(0.2, 0.22, 0.2, 0.7)
 const OBJECTIVE_SECONDS: float = 5.0
 const SUBTITLE_MIN_SECONDS: float = 2.4
 const SUBTITLE_PER_CHAR_SECONDS: float = 0.045
+## Marker anchor height above a locked target's origin (~head height).
+const LOCK_MARKER_HEIGHT: float = 2.05
 
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _stamina_bar: ProgressBar = %StaminaBar
@@ -21,8 +23,10 @@ const SUBTITLE_PER_CHAR_SECONDS: float = 0.045
 @onready var _boss_box: VBoxContainer = %BossBox
 @onready var _boss_name: Label = %BossName
 @onready var _boss_bar: ProgressBar = %BossBar
+@onready var _lock_on_marker: LockOnMarker = %LockOnMarker
 
 var _boss_health: HealthComponent = null
+var _lock_target: Node3D = null
 
 ## Generation counters cancel a running sequence when a newer push arrives.
 var _subtitle_generation: int = 0
@@ -42,9 +46,34 @@ func _ready() -> void:
 	player.stamina.stamina_changed.connect(_on_stamina_changed)
 	player.interaction.nearest_changed.connect(_on_nearest_interactable_changed)
 	player.healing.charges_changed.connect(_on_charges_changed)
+	player.targeting.target_changed.connect(_on_lock_target_changed)
 	_on_health_changed(player.health.current_health, player.health.max_health)
 	_on_stamina_changed(player.stamina.current_stamina, player.stamina.max_stamina)
 	_on_charges_changed(player.healing.current_charges, player.healing.max_charges)
+
+## Lock-on marker (§17.1; §18 high contrast): projected over the locked
+## target every frame; hidden when unlocked or the anchor leaves the view.
+func _process(_delta: float) -> void:
+	_update_lock_marker()
+
+func _on_lock_target_changed(new_target: Node3D) -> void:
+	_lock_target = new_target
+	_update_lock_marker()
+
+func _update_lock_marker() -> void:
+	if _lock_target == null or not is_instance_valid(_lock_target):
+		_lock_on_marker.visible = false
+		return
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		_lock_on_marker.visible = false
+		return
+	var anchor: Vector3 = _lock_target.global_position + Vector3(0.0, LOCK_MARKER_HEIGHT, 0.0)
+	if camera.is_position_behind(anchor):
+		_lock_on_marker.visible = false
+		return
+	_lock_on_marker.position = camera.unproject_position(anchor)
+	_lock_on_marker.visible = true
 
 ## Narrative subtitle lines (§6.5): one at a time, timed by line length.
 func show_narrative_lines(lines: PackedStringArray) -> void:

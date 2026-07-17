@@ -51,6 +51,10 @@ func _test_sequence(arena: Node) -> void:
 	_check(start_z - player.global_position.z > 5.0,
 			"traveled forward (%.1f m)" % (start_z - player.global_position.z))
 
+	var hud: CanvasLayer = arena.get_node("PlayerHud") as CanvasLayer
+	var marker: Control = hud.get_node("%LockOnMarker") as Control
+	_check(not marker.visible, "lock-on marker hidden while unlocked")
+
 	var lock_event: InputEventAction = InputEventAction.new()
 	lock_event.action = &"lock_on"
 	lock_event.pressed = true
@@ -59,6 +63,17 @@ func _test_sequence(arena: Node) -> void:
 	_check(player.targeting.is_locked(), "lock-on acquires a target")
 	if player.targeting.is_locked():
 		_check(player.targeting.current_target.name == &"DummyA", "locked target is the nearest dummy (DummyA)")
+		_check(marker.visible, "lock-on marker shows over the target (§17.1, §18)")
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		var anchor: Vector3 = player.targeting.current_target.global_position \
+				+ Vector3(0.0, hud.LOCK_MARKER_HEIGHT, 0.0)
+		var expected: Vector2 = camera.unproject_position(anchor)
+		_check(marker.position.distance_to(expected) < 8.0,
+				"marker tracks the target on screen (off by %.1f px)" % marker.position.distance_to(expected))
+		Input.parse_input_event(lock_event)
+		await _wait(0.2)
+		_check(not player.targeting.is_locked() and not marker.visible,
+				"marker hides when lock-on releases")
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout

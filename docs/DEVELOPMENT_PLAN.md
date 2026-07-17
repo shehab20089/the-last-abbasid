@@ -94,7 +94,19 @@ Verified inside the settings suite: clamping, persistence roundtrip, menu wiring
 and the live HUD behavior (show/scale/hide/restore). Still deferred with their systems:
 camera-shake and vibration sliders (no shake/rumble systems exist yet), resolution picker,
 remapping, §18 assist presets (Story/Veteran derive from the Standard balance — after the
-balancing pass), lock-on/sprint toggle-vs-hold, high-contrast lock-on marker.
+balancing pass), lock-on/sprint toggle-vs-hold.
+
+**M7 progress — lock-on marker, high-contrast by construction** (§17.1's last listed HUD
+element; §18 "high-contrast lock-on indicator"; both the HUD and TargetingComponent carried
+"marker arrives later" notes since M1). A `LockOnMarker` Control (code-drawn diamond:
+bright warm core over a thick near-black rim, so it reads on sky, shadow, or fight noise
+without relying on color alone, §17.4) lives in the PlayerHud; the HUD listens to
+`TargetingComponent.target_changed` and projects the marker over the locked target's head
+(`unproject_position`) every frame, hiding it when unlocked, when the target dies/frees
+(targeting auto-clears), or when the anchor goes behind the camera. Placeholder-stage
+drawing only — the U4 UI-skin asset replaces the `_draw`, nothing else. Verified in the
+movement suite: hidden while unlocked, shows on lock, tracks the target's screen position
+(0 px error), hides on release.
 
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
 `tests/animation/visual_swap_test.tscn`.

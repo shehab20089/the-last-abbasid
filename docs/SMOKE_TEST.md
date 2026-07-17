@@ -322,3 +322,14 @@ Automated: covered inside `tests/ui/settings_test.tscn`.
 - [ ] Toggle Subtitles OFF mid-conversation: the current line disappears instantly; further
       talks show nothing, but objectives/prompts still work (only dialogue lines are affected).
 - [ ] Quit and relaunch: both settings are remembered.
+
+### Lock-on marker (§17.1, §18)
+
+Automated: covered inside `tests/movement/movement_smoke_test.tscn`.
+
+- [ ] Middle mouse on any enemy: a gold diamond with a dark rim appears above its head and
+      follows it as both of you move; it reads clearly against the sky, dark walls, and fire.
+- [ ] Release lock-on (middle mouse again), walk out of range, or kill the target: the
+      marker disappears immediately.
+- [ ] Camera spins so the target goes off-screen behind you: no marker ghost remains on screen.
+- [ ] Pause mid-lock: the marker freezes with the world and is correct again on resume.
