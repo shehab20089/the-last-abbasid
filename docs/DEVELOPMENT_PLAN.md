@@ -135,6 +135,21 @@ fullscreen/VSync. §17.3 now stands at: remappable controls ("when feasible" —
 polish), graphics quality preset ("if needed" — revisit after the art pass), camera
 shake/vibration strength (wait on their systems).
 
+**M7 progress — the FIRST REAL CHARACTER ASSET is in the repo**: C1 the Defender
+(`assets/characters/c1_defender/c1_defender.glb`, 17,212 tris, 30 tintable
+StandardMaterial3D parts, importer `root_scale=1.8` → exactly 1.8 m). Produced via the
+documented pipeline: GPT-Image style board (hero front approved as the C1 anchor) → Tripo
+Studio image→3D → Tripo segmentation to CUT the baked shield/sword/hilt out of the mesh
+(the socketed-weapons contract holds: rig mounts stay the only equipment) → 4K texture
+pass. Verified: GLB header complete, Godot import clean, seam dry-run finds all 30 parts
+tintable (`tools/inspect_scene.gd`, the new asset-inspection dev tool), review scene
+`scenes/levels/test_levels/art_review.tscn` (C1 beside the mannequin, dusk light) boots
+with zero errors. STILL PENDING before he enters gameplay: skeleton + the 9 canonical
+clips — the Mixamo pass (FBX converted and waiting at
+`D:\personal\abbasid-art\tripo\c1\c1_defender.fbx` via Steam Blender 5.2 headless);
+until then the asset is deliberately NOT wired into any actor scene. Provenance rows
+logged (license wording confirmation on Shehab).
+
 **M7 progress — audio asset sheet authored** ([AUDIO_ASSET_LIST.md](AUDIO_ASSET_LIST.md),
 §21): the audio-production equivalent of the art sheet — content-policy hard rules (no
 instrumental soundtrack §21.1, nasheed-style ambience P2 + human review only, Arabic VO
