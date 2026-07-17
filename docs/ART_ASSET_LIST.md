@@ -156,7 +156,7 @@ fire damage, manuscript paper/leather. Damage tells the story but never hides th
 | U5 | Fonts: Latin + **Arabic-capable** family (e.g. Noto Naskh class), license-checked | needed before ar strings ship | P1 |
 | U6 | Controller glyphs | M7 controller QA | P2 |
 
-*(Audio is deliberately not on this sheet — it gets its own list per §21 when the audio pass starts.)*
+*(Audio lives on its own sheet: [AUDIO_ASSET_LIST.md](AUDIO_ASSET_LIST.md), per §21.)*
 
 ---
 

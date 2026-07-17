@@ -135,5 +135,18 @@ fullscreen/VSync. §17.3 now stands at: remappable controls ("when feasible" —
 polish), graphics quality preset ("if needed" — revisit after the art pass), camera
 shake/vibration strength (wait on their systems).
 
+**M7 progress — audio asset sheet authored** ([AUDIO_ASSET_LIST.md](AUDIO_ASSET_LIST.md),
+§21): the audio-production equivalent of the art sheet — content-policy hard rules (no
+instrumental soundtrack §21.1, nasheed-style ambience P2 + human review only, Arabic VO
+human-only post-§5.2-review, provenance log for M8), the engine integration contract
+(formats, the four buses, single-trigger-owner rule per §21.2, AttackData time-scaling
+caveat), prioritized tables (combat C1–C18 with the unique parry and the parryable vs
+breaker windup families per §17.4; foley; world one-shots; per-area ambience beds replacing
+the baked wind loop; UI + small-scope VO per §21.3), the engine work that lands with the
+first audio slice, and a toolchain (ElevenLabs SFX / Stable Audio / library sources —
+verify commercial terms; step 0 is a one-scene reference mix for Shehab's palette
+sign-off). With this, all unblocked solo work is exhausted — next actions are Shehab's:
+playthrough (M6 balancing + m3/m4/m5 tags), first art or audio assets, or gamepad QA.
+
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
 `tests/animation/visual_swap_test.tscn`.

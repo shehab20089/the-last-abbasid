@@ -12,7 +12,8 @@ setup (Godot exe, godot-mcp), full project state, and session history live there
   Every implementation report states: files changed / assumptions / how to test in Godot /
   limitations / next smallest task (§0.1(8)). Smallest solution that satisfies the spec (§0.2).
 - Live status: `docs/DEVELOPMENT_PLAN.md` (milestone table + running log).
-  Manual checklists: `docs/SMOKE_TEST.md`. Art production: `docs/ART_ASSET_LIST.md`.
+  Manual checklists: `docs/SMOKE_TEST.md`. Asset production: `docs/ART_ASSET_LIST.md`
+  + `docs/AUDIO_ASSET_LIST.md`.
 - Content policy (non-negotiable): respectful religious treatment (§5.3), no sacred text in
   casual/damaged contexts, **never AI-generate or invent Arabic text** (§5.2 requires human
   review — English placeholder until then), no music soundtrack (§21.1), no magic, enemies
