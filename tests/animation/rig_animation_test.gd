@@ -31,9 +31,13 @@ func _test_sequence(arena: Node) -> void:
 	_player.stamina.regen_rate = 200.0
 
 	await _wait(0.6)
-	var animation_player: AnimationPlayer = _player.rig.get_node("AnimationPlayer") as AnimationPlayer
+	# The AnimationPlayer sits directly under the mannequin rig but is nested
+	# inside an imported visual scene — find it recursively so the test holds
+	# for whichever visual the player uses.
+	var found: Array[Node] = _player.rig.find_children("*", "AnimationPlayer", true, false)
+	var animation_player: AnimationPlayer = found[0] as AnimationPlayer if not found.is_empty() else null
 	_check(animation_player != null and animation_player.has_animation(&"walk") \
-			and animation_player.has_animation(&"heavy_swing"), "rig clip library built in code")
+			and animation_player.has_animation(&"heavy_swing"), "rig serves the clip library")
 	_check(_player.rig.get_current_clip() == &"idle", "idle clip at rest")
 
 	# --- Locomotion.

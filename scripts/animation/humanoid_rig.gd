@@ -30,6 +30,10 @@ const BLADE_ACTIVE_COLOR: Color = Color(1.0, 0.95, 0.72)
 ## Speed (m/s) the walk clip was authored for; walk playback scales
 ## against it. Retune per imported character if its cycle differs.
 @export var walk_reference_speed: float = 3.0
+## Yaw (degrees) applied to an imported visual so its front matches the
+## rig's forward (−Z, per GDD §10). Mixamo characters face +Z, so they
+## need 180. The box mannequin already faces −Z (offset 0).
+@export var visual_yaw_degrees: float = 0.0
 
 var _player: AnimationPlayer = null
 var _visual_root: Node3D = null
@@ -75,6 +79,7 @@ func set_visual_scene(scene: PackedScene) -> void:
 	visual_scene = scene
 	_teardown_current_visual()
 	add_child(root)
+	root.rotation.y = deg_to_rad(visual_yaw_degrees)  # align imported front to −Z (§10)
 	_visual_root = root
 	_bind_player(_find_animation_player(root))
 	_find_mounts(root)
@@ -124,6 +129,7 @@ func _bind_player(player: AnimationPlayer) -> void:
 	if not _player.animation_finished.is_connected(_on_animation_finished):
 		_player.animation_finished.connect(_on_animation_finished)
 	_index_clips()
+	_apply_loops()
 	var missing: PackedStringArray = PackedStringArray()
 	for clip: StringName in RigAnimations.CANONICAL_CLIPS:
 		if not _clip_names.has(clip):
@@ -131,6 +137,20 @@ func _bind_player(player: AnimationPlayer) -> void:
 	if not missing.is_empty():
 		push_warning("HumanoidRig: visual is missing canonical clips: %s (see docs/ART_ASSET_LIST.md)."
 				% ", ".join(missing))
+
+## Held/continuous poses must loop or animation_finished fires and the
+## action clears itself (idle/walk while moving, block while guarding).
+## Imported clips import non-looping by default; the mannequin's code-built
+## clips already loop, so this is a no-op there.
+const LOOPING_CLIPS: Array[StringName] = [&"idle", &"walk", &"run", &"block_pose"]
+
+func _apply_loops() -> void:
+	for clip: StringName in LOOPING_CLIPS:
+		var resolved: StringName = _clip_names.get(clip, clip)
+		if _player.has_animation(resolved):
+			var animation: Animation = _player.get_animation(resolved)
+			if animation.loop_mode == Animation.LOOP_NONE:
+				animation.loop_mode = Animation.LOOP_LINEAR
 
 func _index_clips() -> void:
 	_clip_names.clear()

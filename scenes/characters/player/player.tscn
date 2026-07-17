@@ -1,6 +1,7 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/player_controller.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" uid="uid://bp5rt2nnybsms" path="res://assets/characters/c1_defender/c1_defender_rigged.glb" id="27_c1"]
 [ext_resource type="Resource" path="res://data/characters/player_stats.tres" id="2_stats"]
 [ext_resource type="Script" path="res://scripts/state_machine/actor_state_machine.gd" id="3_sm"]
 [ext_resource type="Script" path="res://scripts/state_machine/player/idle_state.gd" id="4_idle"]
@@ -51,6 +52,8 @@ stats = ExtResource("2_stats")
 
 [node name="Rig" parent="VisualRoot" instance=ExtResource("26_rig")]
 base_color = Color(0.160784, 0.160784, 0.180392, 1)
+visual_scene = ExtResource("27_c1")
+visual_yaw_degrees = 180.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
