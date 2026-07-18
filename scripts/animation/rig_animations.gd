@@ -18,8 +18,8 @@ const CANONICAL_CLIPS: Array[StringName] = [
 ## directional dodges, guard walk, sprint cycle). Missing ones fall back to
 ## their canonical counterpart silently — no warning, gameplay unchanged.
 const OPTIONAL_CLIPS: Array[StringName] = [
-	&"run", &"swing_2", &"heavy_swing_2", &"dodge_back", &"dodge_left",
-	&"dodge_right", &"block_walk",
+	&"run", &"swing_2", &"swing_3", &"heavy_swing_2", &"dodge_back",
+	&"dodge_left", &"dodge_right", &"block_walk",
 ]
 
 static func build_library() -> AnimationLibrary:

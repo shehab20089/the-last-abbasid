@@ -17,3 +17,5 @@ can_be_parried = true
 causes_heavy_hit_reaction = true
 forward_motion = 2.2
 hit_stop_seconds = 0.09
+animation_clip = &"heavy_swing"
+chain_queue_recovery_only = true

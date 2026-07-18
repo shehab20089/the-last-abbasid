@@ -1,8 +1,9 @@
 extends PlayerState
 ## Attack timeline (GDD §10.2, §10.4): startup -> active -> recovery, all
 ## timed by AttackData. Stamina is spent on entry (missing/blocked swings
-## still cost, §10.2). The next light attack queues only during the active
-## and recovery phases — mashing during startup is ignored (§10.1).
+## still cost, §10.2). The follow-up queues only inside this attack's combo
+## window (AttackData.chain_queue_recovery_only) and only on its own chain's
+## button — mashing during startup is ignored (§10.1).
 ## Phase changes are the future animation-event hook points (§20.4).
 
 const PHASE_STARTUP: int = 0
@@ -10,15 +11,18 @@ const PHASE_ACTIVE: int = 1
 const PHASE_RECOVERY: int = 2
 
 var _attack: AttackData = null
+var _chain: StringName = PlayerCombat.CHAIN_LIGHT
 var _chain_index: int = -1
 var _phase: int = PHASE_STARTUP
 var _phase_time_left: float = 0.0
-var _next_queued: bool = false
+## The resolved follow-up, captured at queue time (not re-derived later).
+var _queued_next: AttackData = null
 
 func enter(message: Dictionary = {}) -> void:
 	_attack = message.get("attack") as AttackData
+	_chain = message.get("chain", PlayerCombat.CHAIN_LIGHT)
 	_chain_index = int(message.get("chain_index", -1))
-	_next_queued = false
+	_queued_next = null
 	if _attack == null:
 		push_error("AttackState: entered without attack data.")
 		state_machine.transition_to(&"Idle")
@@ -33,9 +37,6 @@ func enter(message: Dictionary = {}) -> void:
 	var clip: StringName = fallback
 	if _attack.animation_clip != &"":
 		clip = player.rig.best_clip(_attack.animation_clip, fallback)
-	elif _attack.causes_heavy_hit_reaction:
-		# Heavies have no gameplay chain (§10.2) — alternate the visual only.
-		clip = player.combat.next_heavy_clip()
 	var total: float = _attack.startup_time + _attack.active_time + _attack.recovery_time
 	player.rig.play_action(clip, total)
 
@@ -62,13 +63,22 @@ func physics_update(delta: float) -> void:
 		_advance_phase()
 
 func handle_input(event: InputEvent) -> void:
-	if _phase == PHASE_STARTUP:
+	if _queued_next != null:
+		return  # one link may be buffered, never a queue of them
+	if not _is_queue_window_open():
 		return
-	if event.is_action_pressed(&"attack_light") and _has_next_chain_attack():
-		_next_queued = true
+	if not event.is_action_pressed(PlayerCombat.chain_action(_chain)):
+		return
+	_queued_next = player.combat.get_chain_attack(_chain, _chain_index + 1)
 
-func _has_next_chain_attack() -> bool:
-	return _chain_index >= 0 and player.combat.get_light_attack(_chain_index + 1) != null
+## Startup never accepts a follow-up (§10.1 mashing); attacks that demand
+## commitment reopen the window only once their active frames have resolved.
+func _is_queue_window_open() -> bool:
+	if _chain_index < 0:
+		return false
+	if _attack.chain_queue_recovery_only:
+		return _phase == PHASE_RECOVERY
+	return _phase == PHASE_ACTIVE or _phase == PHASE_RECOVERY
 
 ## Committed forward motion along facing during startup/active (§10.3
 ## forward_motion); collision still resolves through move_and_slide.
@@ -92,10 +102,11 @@ func _advance_phase() -> void:
 			player.combat.weapon_hitbox.end_attack()
 			player.combat.set_blade_active(false)
 		PHASE_RECOVERY:
-			if _next_queued and _has_next_chain_attack():
-				var next_index: int = _chain_index + 1
-				var next_attack: AttackData = player.combat.get_light_attack(next_index)
-				if player.combat.can_start(next_attack):
-					state_machine.transition_to(&"Attack", {"attack": next_attack, "chain_index": next_index})
-					return
+			if _queued_next != null and player.combat.can_start(_queued_next):
+				state_machine.transition_to(&"Attack", {
+					"attack": _queued_next,
+					"chain": _chain,
+					"chain_index": _chain_index + 1,
+				})
+				return
 			state_machine.transition_to(&"Idle")

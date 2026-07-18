@@ -63,28 +63,34 @@ func _test_sequence(arena: Node) -> void:
 	_check(not _player.rig.is_action_active() and _player.rig.get_current_clip() == &"idle",
 			"action releases back to locomotion")
 
-	# --- Combo wiring: the chain's second hit asks for its own clip and the
-	# rig resolves it (falling back to swing until the visual ships swing_2).
-	var light_2: AttackData = _player.combat.get_light_attack(1)
+	# --- Combo wiring: every link of both chains asks for its own clip and
+	# the rig resolves it (falling back until the visual ships the variant).
+	var light_2: AttackData = _player.combat.get_chain_attack(PlayerCombat.CHAIN_LIGHT, 1)
+	var light_3: AttackData = _player.combat.get_chain_attack(PlayerCombat.CHAIN_LIGHT, 2)
+	var heavy_2: AttackData = _player.combat.get_chain_attack(PlayerCombat.CHAIN_HEAVY, 1)
 	_check(light_2 != null and light_2.animation_clip == &"swing_2",
-			"light chain second hit requests swing_2")
-	var resolved_combo: StringName = _player.rig.best_clip(&"swing_2", &"swing")
-	_check(resolved_combo == &"swing_2" or resolved_combo == &"swing",
-			"combo clip resolves with fallback")
+			"light chain link 2 requests swing_2")
+	_check(light_3 != null and light_3.animation_clip == &"swing_3",
+			"light chain link 3 requests swing_3")
+	_check(heavy_2 != null and heavy_2.animation_clip == &"heavy_swing_2",
+			"heavy chain link 2 requests heavy_swing_2")
+	_check(_player.combat.get_chain_attack(PlayerCombat.CHAIN_LIGHT, 3) == null,
+			"light chain ends at three links (GDD 10.2)")
+	for clip: StringName in [&"swing_2", &"swing_3", &"heavy_swing_2"]:
+		_check(_player.rig.has_clip(clip), "visual serves the %s clip" % clip)
 
-	# --- Heavy attack leads with the canonical overhead; the next heavy
-	# alternates to the variant clip when the visual ships one.
+	# --- Heavy opens on the canonical overhead; chaining into the follow-up
+	# (queued in recovery) swaps to the finisher clip.
 	_tap(&"attack_heavy")
 	var heavy_seen: bool = await _poll(0.5, func() -> bool:
 		return _player.rig.get_current_clip() == &"heavy_swing")
 	_check(heavy_seen, "heavy attack plays the heavy swing clip")
-	await _wait(1.5)
-	var variant_clip: StringName = _player.rig.best_clip(&"heavy_swing_2", &"heavy_swing")
+	await _wait(0.75)  # past startup + active, inside recovery
 	_tap(&"attack_heavy")
-	var variant_seen: bool = await _poll(0.5, func() -> bool:
-		return _player.rig.get_current_clip() == variant_clip)
-	_check(variant_seen, "second heavy alternates to the variant clip")
-	await _wait(1.5)
+	var finisher_seen: bool = await _poll(1.0, func() -> bool:
+		return _player.rig.get_current_clip() == &"heavy_swing_2")
+	_check(finisher_seen, "chained heavy plays the finisher clip")
+	await _wait(1.6)
 
 	# --- Block pose while holding, cleared on release; strafing while
 	# guarding swaps to block_walk when the visual provides it.

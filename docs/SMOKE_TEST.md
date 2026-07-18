@@ -319,12 +319,17 @@ that has the right name). Review scene: run
 `scenes/levels/test_levels/art_review.tscn` — cycles every clip on the C1 model with a
 NOW PLAYING label.
 
-- [ ] Light attack reads as a committed sword cut (lean + arm sweep + robe flare), not a jog.
-- [ ] Light-light chain: the SECOND hit is a visibly different cut (crouch-gather rising
-      slash, `swing_2`) — the combo reads as two moves, not the same swing twice.
+- [ ] Light attack reads as a committed, UPRIGHT sword cut — feet planted, no deep
+      crouching lunge (the pre-v8 clips sank ~22 units and lunged 125; these stay standing).
+- [ ] Light chain of three (§10.2 ceiling): tap attack three times, each inside the previous
+      swing. Three visibly different cuts land — quick cut, sweeping cut, wider finisher —
+      and the chain ends back in Idle. Stopping early is always allowed.
+- [ ] Mashing light during the FIRST swing's startup does nothing (§10.1).
 - [ ] Heavy attack: overhead wind-up, then the follow-through — clearly slower than light.
-- [ ] Two heavies in a row alternate looks: overhead, then the lunging bash
-      (`heavy_swing_2`) — presentation only, identical gameplay numbers.
+- [ ] Heavy chain of two: press heavy again DURING the swing and nothing queues; press it
+      once the swing has resolved (recovery) and the finisher slam follows. The follow-up
+      costs more stamina and deals LESS damage than the opener — chaining heavies is a
+      deliberate trade, not a mash reward.
 - [ ] Sprint (Shift): the run cycle plays — arms pumping, not a sped-up walk.
 - [ ] Dodge with no direction or while locked on: an upright hop in the dodge direction
       (back/left/right) — never the forward roll facing the wrong way. Free directional

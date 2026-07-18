@@ -223,5 +223,32 @@ GLB reassembled (assemble_v7, 16 clips × 117 tracks), art_review cycle extended
 16. Live-verified in game (chain shows two silhouettes, heavies alternate, backstep hops
 upright at 5.3 m/s) and in art_review (labeled stills of all six). 22/22 suites green.
 
+**M7/M2 — real combo chains + the attack-clip rebuild** (Shehab 2026-07-18: "the light
+attack animation looks so weird… I need a 3~4 combo for light and 2~3 for heavy").
+Designed via a 12-agent survey/design/judge workflow; the array-chain design won.
+*Gameplay:* `PlayerCombat` now exports `light_chain`/`heavy_chain` as `Array[AttackData]`
+(replacing `light_attack_1/2` + `heavy_attack`); the array length IS the cap. AttackState
+carries a chain identity, so a light press can never queue a heavy link or the reverse, and
+it stores the resolved follow-up (`_queued_next`) instead of a bool. The combo window moved
+into data as `AttackData.chain_queue_recovery_only`: lights queue from the active frames
+(fluid), heavies only once their active frames resolve (committed). New
+`player_light_3.tres` (18 dmg / 15 stam, 1.03 s) and `player_heavy_2.tres` (22 dmg /
+26 stam, 1.45 s). **The heavy follow-up costs MORE stamina for LESS damage than the
+opener and recovers longer**, so chaining heavies is a deliberate trade and mashing stays
+punished (§10.1); the opener keeps its §10.2 punish risk. `next_heavy_clip()` alternation
+is gone — each link names its own clip.
+*Art:* the whole attack set was rebuilt from ONE source, Mixamo's Pro Sword And Shield
+Pack, after motion-profiling proved the old light clips were deep crouching lunges (hips
+drop ~22, travel ~125) — which is exactly what Shehab saw. New clips stay upright
+(drop 1–7) and each is trimmed so its contact frame lands on the hitbox window; all five
+attack clips now play within 4% of natural speed (no time-scale distortion). GLB v8 =
+17 clips × 117 tracks.
+**CANON DELTA — needs Shehab's ruling:** §10.2 grants the player NO heavy chain (it lists
+heavy as a single attack; multi-hit combos belong to enemies/boss, §13.2). The 3-link light
+chain is compliant (§10.2 allows "two or three"), so a FOURTH light hit would also need an
+amendment. GDD.md is locked and was NOT edited — proposed §10.2 addition is in the report.
+22/22 suites green, including new assertions for the three-link chain, the heavy queue
+window, and per-link clip wiring.
+
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
 `tests/animation/visual_swap_test.tscn`.

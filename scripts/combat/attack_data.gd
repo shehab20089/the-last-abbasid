@@ -20,3 +20,8 @@ extends Resource
 ## Presentation only (§22.9): the rig clip this attack plays. Empty = the
 ## weight default (swing / heavy_swing); a missing clip falls back to it.
 @export var animation_clip: StringName = &""
+## Combo window (§10.1, §10.2). False: the follow-up may be queued from the
+## active frames onward, which keeps light chains fluid. True: it may only be
+## queued once the active frames have resolved, so a heavy must be committed
+## and watched before the chain continues — mashing through it is ignored.
+@export var chain_queue_recovery_only: bool = false

@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/player_controller.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" uid="uid://bp5rt2nnybsms" path="res://assets/characters/c1_defender/c1_defender_rigged.glb" id="27_c1"]
@@ -27,6 +27,9 @@
 [ext_resource type="Script" path="res://scripts/components/healing_component.gd" id="24_healing"]
 [ext_resource type="Script" path="res://scripts/state_machine/player/heal_state.gd" id="25_heal"]
 [ext_resource type="PackedScene" path="res://scenes/characters/shared/humanoid_rig.tscn" id="26_rig"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="28_atk"]
+[ext_resource type="Resource" path="res://data/attacks/player_light_3.tres" id="29_l3"]
+[ext_resource type="Resource" path="res://data/attacks/player_heavy_2.tres" id="30_h2"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -116,9 +119,8 @@ script = ExtResource("7_target")
 
 [node name="CombatController" type="Node" parent="Combat"]
 script = ExtResource("14_combat")
-light_attack_1 = ExtResource("15_l1")
-light_attack_2 = ExtResource("16_l2")
-heavy_attack = ExtResource("17_heavy")
+light_chain = Array[ExtResource("28_atk")]([ExtResource("15_l1"), ExtResource("16_l2"), ExtResource("29_l3")])
+heavy_chain = Array[ExtResource("28_atk")]([ExtResource("17_heavy"), ExtResource("30_h2")])
 weapon_hitbox_path = NodePath("../../WeaponHitbox")
 stamina_path = NodePath("../../Components/StaminaComponent")
 rig_path = NodePath("../../VisualRoot/Rig")

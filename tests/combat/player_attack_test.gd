@@ -107,6 +107,46 @@ func _test_sequence(arena: Node) -> void:
 	_check(not dummy.health.is_dead and dummy.health.current_health == 80.0, "dummy respawned at full health")
 	_check(dummy.is_in_group(&"lock_on_targets"), "respawned dummy is lockable again")
 
+	# --- Full three-link light chain (§10.2 "two or three attacks"): every
+	# link queues inside the previous link's window and lands its own damage.
+	player.stamina.restore_full()
+	player.global_position = dummy.global_position + Vector3(0, 0.05, 1.4)
+	player.rotation.y = 0.0
+	await _wait(0.3)
+	_tap(&"attack_light")          # link 1 runs 0.00 -> 0.75
+	await _wait(0.3)
+	_tap(&"attack_light")          # queued in link 1's active frames
+	await _wait(0.75)
+	_tap(&"attack_light")          # queued in link 2's active frames
+	await _wait(1.9)
+	_check(is_equal_approx(dummy.health.current_health, 35.0),
+			"three-link light chain dealt 12+15+18 (80 -> 35)")
+	_check(is_equal_approx(player.stamina.current_stamina, 63.0),
+			"three-link chain spent 10+12+15 stamina")
+	_check(player.state_machine.get_current_state_name() == &"Idle", "three-link chain ends in Idle")
+
+	# --- Heavy chain window: a heavy demands commitment, so a press during
+	# its swing is ignored (chain_queue_recovery_only, §10.1).
+	player.stamina.restore_full()
+	_tap(&"attack_heavy")
+	await _wait(0.5)               # still inside startup/active
+	_tap(&"attack_heavy")
+	await _wait(1.6)
+	_check(is_equal_approx(player.stamina.current_stamina, 78.0),
+			"heavy press during the swing does not chain (only 22 spent)")
+
+	# --- Queued properly inside recovery, the heavy follow-up runs. It costs
+	# MORE stamina for LESS damage than the opener, so chaining heavies is a
+	# damage-per-stamina loss rather than a mashing reward (§10.1, §10.2).
+	player.stamina.restore_full()
+	_tap(&"attack_heavy")
+	await _wait(0.75)              # 0.45 startup + 0.20 active -> recovery
+	_tap(&"attack_heavy")
+	await _wait(2.3)
+	_check(is_equal_approx(player.stamina.current_stamina, 52.0),
+			"heavy chain spent 22 + 26 stamina")
+	_check(player.state_machine.get_current_state_name() == &"Idle", "heavy chain ends in Idle")
+
 	# --- Sprint drains stamina (§9.3).
 	player.stamina.restore_full()
 	Input.action_press(&"move_forward")

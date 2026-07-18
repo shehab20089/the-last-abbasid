@@ -72,8 +72,8 @@ locomotion; committed attacks may use exported motion curves (§20.3).
 | A2 | Walk + run blend (8-dir or blendspace) | `walk` | P0 |
 | A3 | Sprint | `run` (optional clip, wired) | P0 |
 | A4 | Combat strafe blend (lock-on) | — new | P0 |
-| A5 | Light attack chain (2 swings) | `swing` + `swing_2` (optional, wired via `AttackData.animation_clip`) | P0 |
-| A6 | Heavy attack (two-handed overhead; visual variant alternates) | `heavy_swing` + `heavy_swing_2` (optional, wired) | P0 |
+| A5 | Light attack chain (3 swings, §10.2 ceiling) | `swing` + `swing_2` + `swing_3` (wired via `AttackData.animation_clip`) | P0 |
+| A6 | Heavy attack + finisher | `heavy_swing` + `heavy_swing_2` (wired via the heavy chain) | P0 |
 | A7 | Block enter / hold / blocked-hit reaction; guard strafe | `block_pose` + `block_walk` (optional, wired) | P0 |
 | A8 | Parry (distinct, §17.4 unmistakable) | — new | P0 |
 | A9 | Dodge roll, 4 directions + backstep | `dodge_roll` + `dodge_back`/`dodge_left`/`dodge_right` (optional, wired for locked-on + backstep) | P0 |

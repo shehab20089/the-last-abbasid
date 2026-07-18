@@ -12,15 +12,18 @@ var player: PlayerController:
 ## action must not begin (GDD §9.3) — UI failure feedback is later polish.
 func try_start_attack_from_input(event: InputEvent) -> bool:
 	if event.is_action_pressed(&"attack_light"):
-		return _request_attack(player.combat.get_light_attack(0), 0)
+		return _request_attack(PlayerCombat.CHAIN_LIGHT)
 	if event.is_action_pressed(&"attack_heavy"):
-		return _request_attack(player.combat.heavy_attack, -1)
+		return _request_attack(PlayerCombat.CHAIN_HEAVY)
 	return false
 
-func _request_attack(attack: AttackData, chain_index: int) -> bool:
+## Opens a chain at its first link; the Attack state carries the chain
+## identity so the follow-up listens to the matching button (§10.2).
+func _request_attack(chain: StringName) -> bool:
+	var attack: AttackData = player.combat.get_chain_attack(chain, 0)
 	if not player.combat.can_start(attack):
 		return false
-	state_machine.transition_to(&"Attack", {"attack": attack, "chain_index": chain_index})
+	state_machine.transition_to(&"Attack", {"attack": attack, "chain": chain, "chain_index": 0})
 	return true
 
 func try_start_block_from_input(event: InputEvent) -> bool:

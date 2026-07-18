@@ -6,9 +6,18 @@ extends Node
 
 const HIT_STOP_TIME_SCALE: float = 0.05
 
-@export var light_attack_1: AttackData
-@export var light_attack_2: AttackData
-@export var heavy_attack: AttackData
+## Chain identities. The Attack state carries one of these, and it selects
+## both the array below AND the input that continues it — so a light press
+## can never queue a heavy link, or the reverse.
+const CHAIN_LIGHT: StringName = &"light"
+const CHAIN_HEAVY: StringName = &"heavy"
+
+## Ordered light chain; index 0 is the opener. The array's length IS the cap
+## (GDD §10.2: "a short chain of two or three attacks"). All tuning lives in
+## the .tres files, never here (§0.1(10)).
+@export var light_chain: Array[AttackData] = []
+## Ordered heavy chain. One element = a standalone heavy (§10.2 baseline).
+@export var heavy_chain: Array[AttackData] = []
 @export var weapon_hitbox_path: NodePath
 @export var stamina_path: NodePath
 @export var rig_path: NodePath
@@ -17,10 +26,6 @@ var weapon_hitbox: Hitbox = null
 
 var _stamina: StaminaComponent = null
 var _rig: HumanoidRig = null
-var _light_chain: Array[AttackData] = []
-## Starts true so the flip in next_heavy_clip() leads with the canonical
-## overhead — the variant is the SECOND heavy's look, not the first's.
-var _heavy_variant: bool = true
 
 func _ready() -> void:
 	weapon_hitbox = get_node_or_null(weapon_hitbox_path) as Hitbox
@@ -34,26 +39,47 @@ func _ready() -> void:
 	_rig = get_node_or_null(rig_path) as HumanoidRig
 	if _rig == null:
 		push_warning("PlayerCombat: rig_path not set; swing feedback disabled.")
-	if light_attack_1 == null:
-		push_error("PlayerCombat: light_attack_1 AttackData is missing (combat data).")
-	if heavy_attack == null:
-		push_error("PlayerCombat: heavy_attack AttackData is missing (combat data).")
-	for attack: AttackData in [light_attack_1, light_attack_2]:
-		if attack != null:
-			_light_chain.append(attack)
+	_validate_chain(light_chain, CHAIN_LIGHT)
+	_validate_chain(heavy_chain, CHAIN_HEAVY)
 
-func get_light_attack(index: int) -> AttackData:
-	if index < 0 or index >= _light_chain.size():
+## The link at `index` of `chain`, or null past the end (which ends the chain).
+func get_chain_attack(chain: StringName, index: int) -> AttackData:
+	var links: Array[AttackData]
+	match chain:
+		CHAIN_LIGHT:
+			links = light_chain
+		CHAIN_HEAVY:
+			links = heavy_chain
+		_:
+			return null
+	if index < 0 or index >= links.size():
 		return null
-	return _light_chain[index]
+	return links[index]
 
-## Alternates the heavy's clip between visits (presentation only, §22.9);
-## without the variant clip every heavy stays the canonical overhead.
-func next_heavy_clip() -> StringName:
-	_heavy_variant = not _heavy_variant
-	if _heavy_variant and _rig != null:
-		return _rig.best_clip(&"heavy_swing_2", &"heavy_swing")
-	return &"heavy_swing"
+## The input action that continues a chain. Keeping the mapping here means
+## the Attack state never hard-codes which button owns which chain.
+static func chain_action(chain: StringName) -> StringName:
+	match chain:
+		CHAIN_LIGHT:
+			return &"attack_light"
+		CHAIN_HEAVY:
+			return &"attack_heavy"
+		_:
+			return &""
+
+## Boot-time validation, reported per index. A null link is NOT skipped:
+## silently compacting it would shift link 2 into slot 0 and turn a
+## half-assigned scene into a mystery instead of an error.
+func _validate_chain(chain: Array[AttackData], chain_name: StringName) -> void:
+	var action: StringName = chain_action(chain_name)
+	if action == &"" or not InputMap.has_action(action):
+		push_error("PlayerCombat: %s chain has no valid input action." % chain_name)
+	if chain.is_empty():
+		push_error("PlayerCombat: %s_chain is empty (combat data)." % chain_name)
+		return
+	for index: int in chain.size():
+		if chain[index] == null:
+			push_error("PlayerCombat: %s_chain[%d] is null (combat data)." % [chain_name, index])
 
 func can_start(attack: AttackData) -> bool:
 	return attack != null and _stamina != null and _stamina.can_afford(attack.stamina_cost)

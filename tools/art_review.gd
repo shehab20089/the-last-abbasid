@@ -5,7 +5,7 @@ extends Node3D
 ## Not shipped.
 
 const CYCLE: Array[StringName] = [
-	&"idle", &"walk", &"run", &"swing", &"swing_2", &"heavy_swing",
+	&"idle", &"walk", &"run", &"swing", &"swing_2", &"swing_3", &"heavy_swing",
 	&"heavy_swing_2", &"block_pose", &"block_walk", &"dodge_roll",
 	&"dodge_back", &"dodge_left", &"dodge_right", &"flinch",
 	&"heal_drink", &"death_fall",
