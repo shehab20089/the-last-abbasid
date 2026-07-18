@@ -36,6 +36,18 @@ const BLADE_ACTIVE_COLOR: Color = Color(1.0, 0.95, 0.72)
 @export var run_speed_threshold: float = 6.5
 ## Speed (m/s) the run clip was authored for (same contract as walk).
 @export var run_reference_speed: float = 6.0
+## Weapon art parented under the Blade/Shield sockets (§19.2 W1/W2). Null
+## leaves the socket empty — which is how the box mannequin and every unarmed
+## character stay exactly as they were.
+@export var blade_scene: PackedScene = null
+@export var shield_scene: PackedScene = null
+## Fit to the hand. Hand bones differ per skeleton and per weapon, so the fit
+## is DATA rather than baked into the mesh — retune here, never re-export.
+@export var blade_position: Vector3 = Vector3.ZERO
+@export var blade_rotation_degrees: Vector3 = Vector3.ZERO
+@export var shield_position: Vector3 = Vector3.ZERO
+@export var shield_rotation_degrees: Vector3 = Vector3.ZERO
+
 ## Cross-fade into a one-shot action. Short on purpose: an attack's startup
 ## and a hit reaction must register on the frame they happen (§20.1 combat
 ## clarity), so this buys smoothness without softening the read.
@@ -68,6 +80,11 @@ var _action_hold: bool = false
 var _current_clip: StringName = &""
 var _blade_shown: bool = false
 var _shield_shown: bool = false
+## True once real weapon art is socketed. The placeholder blade was conjured
+## for the duration of a swing, which is fine for a floating box but wrong for
+## a carried weapon — so with real art the show/hide calls from combat states
+## become no-ops and the kit stays in hand (§19.2 W1/W2).
+var _weapons_persistent: bool = false
 
 func _ready() -> void:
 	if visual_scene != null:
@@ -196,6 +213,8 @@ func _find_mounts(root: Node) -> void:
 		_blade = _create_bone_socket(root, "Blade", BLADE_BONES)
 	if _shield == null:
 		_shield = _create_bone_socket(root, "Shield", SHIELD_BONES)
+	_attach_weapon(_blade, blade_scene, blade_position, blade_rotation_degrees)
+	_attach_weapon(_shield, shield_scene, shield_position, shield_rotation_degrees)
 	_blade_material = null
 	if _blade == null:
 		return
@@ -231,6 +250,33 @@ func _create_bone_socket(root: Node, socket_name: String, candidates: PackedStri
 	push_warning("HumanoidRig: no bone found for the %s socket; weapons will not attach."
 			% socket_name)
 	return null
+
+## Parents weapon art under a socket. The socket keeps ownership of
+## visibility and tinting, so combat code still only calls set_blade_visible()
+## and never learns that a real weapon exists (§22.9).
+func _attach_weapon(socket: Node3D, scene: PackedScene, offset: Vector3,
+		rotation_offset: Vector3) -> void:
+	if socket == null or scene == null:
+		return
+	var instance: Node = scene.instantiate()
+	var art: Node3D = instance as Node3D
+	if art == null:
+		push_error("HumanoidRig: weapon scene root must be a Node3D.")
+		instance.free()
+		return
+	socket.add_child(art)
+	# An imported skeleton carries its own scale (the C1 rig sits at 0.01), so a
+	# socket child authored in metres would render 100x too small. Counter the
+	# socket's scale so weapon art is always modelled at true size, whatever
+	# rig it hangs off.
+	var socket_scale: Vector3 = socket.global_transform.basis.get_scale()
+	art.scale = Vector3(
+			1.0 / maxf(absf(socket_scale.x), 0.0001),
+			1.0 / maxf(absf(socket_scale.y), 0.0001),
+			1.0 / maxf(absf(socket_scale.z), 0.0001))
+	art.position = offset / maxf(absf(socket_scale.x), 0.0001)
+	art.rotation_degrees = rotation_offset
+	_weapons_persistent = true
 
 func _reapply_state() -> void:
 	if _identity_applied:
@@ -363,18 +409,18 @@ func flash(color: Color) -> void:
 		_flash_tween.tween_property(_body_materials[i], "albedo_color", restore, FLASH_RESTORE_SECONDS)
 
 func set_blade_visible(shown: bool) -> void:
-	_blade_shown = shown
+	_blade_shown = shown or _weapons_persistent
 	if _blade != null:
-		_blade.visible = shown
+		_blade.visible = _blade_shown
 
 func set_blade_active(active: bool) -> void:
 	if _blade_material != null:
 		_blade_material.albedo_color = BLADE_ACTIVE_COLOR if active else _blade_base_color
 
 func set_shield_visible(shown: bool) -> void:
-	_shield_shown = shown
+	_shield_shown = shown or _weapons_persistent
 	if _shield != null:
-		_shield.visible = shown
+		_shield.visible = _shield_shown
 
 func _apply_albedo(color: Color) -> void:
 	for material: BaseMaterial3D in _body_materials:

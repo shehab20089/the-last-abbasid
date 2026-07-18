@@ -99,6 +99,27 @@ func _test_sequence(arena: Node) -> void:
 				"blade socket follows the animated hand")
 		await _wait(0.5)
 
+	# --- Real weapon art (W1/W2) is socketed, sized in metres despite the
+	# rig's own 0.01 scale, and CARRIED rather than conjured for a swing.
+	for socket_name: StringName in [&"Blade", &"Shield"]:
+		var socket: Node3D = _player.rig.find_child(String(socket_name), true, false) as Node3D
+		if socket == null:
+			continue
+		var art: Node3D = socket.get_child(0) as Node3D if socket.get_child_count() > 0 else null
+		_check(art != null, "%s socket carries weapon art" % socket_name)
+		if art == null:
+			continue
+		_check(art.is_visible_in_tree(), "%s art is visible while simply standing" % socket_name)
+		var meshes: Array[Node] = art.find_children("*", "MeshInstance3D", true, false)
+		_check(not meshes.is_empty(), "%s art has a mesh" % socket_name)
+		if not meshes.is_empty():
+			var mesh: MeshInstance3D = meshes[0] as MeshInstance3D
+			var aabb: AABB = mesh.get_aabb()
+			var world: Vector3 = mesh.global_transform.basis * aabb.size
+			var longest: float = maxf(maxf(absf(world.x), absf(world.y)), absf(world.z))
+			_check(longest > 0.35 and longest < 1.4,
+					"%s art renders at human scale (%.2f m)" % [socket_name, longest])
+
 	# --- Heavy opens on the canonical overhead; chaining into the follow-up
 	# (queued in recovery) swaps to the finisher clip.
 	_tap(&"attack_heavy")
