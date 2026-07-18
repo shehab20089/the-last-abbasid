@@ -72,11 +72,18 @@ func _test_sequence(arena: Node) -> void:
 	_check(resolved_combo == &"swing_2" or resolved_combo == &"swing",
 			"combo clip resolves with fallback")
 
-	# --- Heavy attack uses the heavy clip.
+	# --- Heavy attack leads with the canonical overhead; the next heavy
+	# alternates to the variant clip when the visual ships one.
 	_tap(&"attack_heavy")
 	var heavy_seen: bool = await _poll(0.5, func() -> bool:
 		return _player.rig.get_current_clip() == &"heavy_swing")
 	_check(heavy_seen, "heavy attack plays the heavy swing clip")
+	await _wait(1.5)
+	var variant_clip: StringName = _player.rig.best_clip(&"heavy_swing_2", &"heavy_swing")
+	_tap(&"attack_heavy")
+	var variant_seen: bool = await _poll(0.5, func() -> bool:
+		return _player.rig.get_current_clip() == variant_clip)
+	_check(variant_seen, "second heavy alternates to the variant clip")
 	await _wait(1.5)
 
 	# --- Block pose while holding, cleared on release; strafing while

@@ -18,7 +18,9 @@ var weapon_hitbox: Hitbox = null
 var _stamina: StaminaComponent = null
 var _rig: HumanoidRig = null
 var _light_chain: Array[AttackData] = []
-var _heavy_variant: bool = false
+## Starts true so the flip in next_heavy_clip() leads with the canonical
+## overhead — the variant is the SECOND heavy's look, not the first's.
+var _heavy_variant: bool = true
 
 func _ready() -> void:
 	weapon_hitbox = get_node_or_null(weapon_hitbox_path) as Hitbox

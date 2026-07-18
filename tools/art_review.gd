@@ -5,8 +5,10 @@ extends Node3D
 ## Not shipped.
 
 const CYCLE: Array[StringName] = [
-	&"idle", &"walk", &"run", &"swing", &"heavy_swing",
-	&"block_pose", &"dodge_roll", &"flinch", &"heal_drink", &"death_fall",
+	&"idle", &"walk", &"run", &"swing", &"swing_2", &"heavy_swing",
+	&"heavy_swing_2", &"block_pose", &"block_walk", &"dodge_roll",
+	&"dodge_back", &"dodge_left", &"dodge_right", &"flinch",
+	&"heal_drink", &"death_fall",
 ]
 const SECONDS_PER_CLIP: float = 3.0
 

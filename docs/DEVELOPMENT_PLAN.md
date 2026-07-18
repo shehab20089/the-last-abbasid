@@ -204,5 +204,24 @@ stronger Mixamo variants per action and re-run the assembly, (3) walk/run blend 
 additive look/lean once combat is final. Upgrades touch only the GLB + rig — never
 gameplay code (§22.9).
 
+**M7 progress — variety-clip pass, four playtest complaints fixed** (Shehab's feedback
+2026-07-18: same-swing combo, wrong-facing locked dodge, frozen-leg guard walk, sprint
+plays fast-walk): the rig gained `RigAnimations.OPTIONAL_CLIPS` + `best_clip()` silent
+fallback, so states request variety clips and degrade to canonical on visuals that lack
+them. (a) Sprint: `update_locomotion` now switches to the `run` clip above
+`run_speed_threshold` (6.5 m/s — between player move 5 and sprint 8; enemies stay under
+it). (b) Light combo: `AttackData.animation_clip` (presentation-only field);
+player_light_2 requests `swing_2` — the chain's two hits are now different cuts.
+(c) Heavies alternate `heavy_swing` / `heavy_swing_2` (overhead, then lunging bash) via
+PlayerCombat.next_heavy_clip() — no gameplay change, heavy chains still don't exist
+(§10.2). (d) Locked-on and backstep dodges pick `dodge_back/left/right` by dodge
+direction relative to facing (upright hops — no more forward-roll-facing-up); free
+directional dodge unchanged (turns + rolls). (e) Guard strafe swaps `block_pose` for the
+looping `block_walk` while moving. Six new Mixamo clips fetched (dialog protocol held;
+strafe exported In Place; left/right verified mirrored via hips-X motion profile),
+GLB reassembled (assemble_v7, 16 clips × 117 tracks), art_review cycle extended to all
+16. Live-verified in game (chain shows two silhouettes, heavies alternate, backstep hops
+upright at 5.3 m/s) and in art_review (labeled stills of all six). 22/22 suites green.
+
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
 `tests/animation/visual_swap_test.tscn`.

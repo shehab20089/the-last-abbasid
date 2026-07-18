@@ -320,8 +320,17 @@ that has the right name). Review scene: run
 NOW PLAYING label.
 
 - [ ] Light attack reads as a committed sword cut (lean + arm sweep + robe flare), not a jog.
+- [ ] Light-light chain: the SECOND hit is a visibly different cut (crouch-gather rising
+      slash, `swing_2`) — the combo reads as two moves, not the same swing twice.
 - [ ] Heavy attack: overhead wind-up, then the follow-through — clearly slower than light.
-- [ ] Dodge: a real ground roll, over in under half a second of gameplay time.
+- [ ] Two heavies in a row alternate looks: overhead, then the lunging bash
+      (`heavy_swing_2`) — presentation only, identical gameplay numbers.
+- [ ] Sprint (Shift): the run cycle plays — arms pumping, not a sped-up walk.
+- [ ] Dodge with no direction or while locked on: an upright hop in the dodge direction
+      (back/left/right) — never the forward roll facing the wrong way. Free directional
+      dodge still turns the body and rolls.
+- [ ] Block + move: the guard-walk loop steps under the raised shield arm — no frozen-leg
+      slide. Stops back to the held pose when you stop.
 - [ ] Flinch on taking a hit: shoulders recoil with a brace step (State: Hit in the debug HUD).
 - [ ] Heal (R, only when damaged): flask charge spends, hand rises to the mouth over ~1.1 s.
 - [ ] Death: the two-stage collapse plays over ~1.9 s of the 2 s respawn delay — near-natural
