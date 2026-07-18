@@ -313,7 +313,10 @@ rig API, plus the runtime EnemyProfile path).
 
 ### C1 Defender combat-clip pass (§19.2)
 
-Automated: clip lengths/track counts via `godot --headless -s tools/check_clips.gd`;
+Automated: `tests/animation/root_motion_test.tscn` (fails if any clip carries net
+horizontal root motion — run it after EVERY character re-export); clip lengths/track
+counts via `godot --headless -s tools/check_clips.gd`; per-clip drift/sway detail via
+`tools/check_root_motion.gd`;
 motion sanity via `tools/profile_clips.gd` (root + wrist curves — catches a wrong file
 that has the right name). Review scene: run
 `scenes/levels/test_levels/art_review.tscn` — cycles every clip on the C1 model with a
@@ -340,6 +343,10 @@ NOW PLAYING label.
 - [ ] Heal (R, only when damaged): flask charge spends, hand rises to the mouth over ~1.1 s.
 - [ ] Death: the two-stage collapse plays over ~1.9 s of the 2 s respawn delay — near-natural
       speed, not a blink — then respawn releases back to locomotion.
+- [ ] **No sliding or snapping.** In every attack, dodge and hit reaction the model stays on
+      the body: it must never glide away during the clip and jump back when the clip ends,
+      and must never finish the move facing a different direction than it started. Watch the
+      heavy especially — it was the worst offender (2.4 m of slide, 166 deg of spin).
 
 Automated: covered inside `tests/ui/settings_test.tscn`.
 

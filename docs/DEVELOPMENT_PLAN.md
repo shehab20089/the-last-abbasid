@@ -250,5 +250,39 @@ amendment. GDD.md is locked and was NOT edited — proposed §10.2 addition is i
 22/22 suites green, including new assertions for the three-link chain, the heavy queue
 window, and per-link clip wiring.
 
+**M7 — baked root motion removed (the slide-and-teleport bug)** (Shehab 2026-07-18: "the
+animation makes the character move a lot forward but when it finishes he magically
+teleports back"). Every Mixamo clip baked travel onto the Hips bone, so the mesh slid
+away while the body stayed where code put it, then snapped back on clip end. Measured in
+the SHIPPED asset, not just the sources: heavy_swing 238 units (~2.4 m), dodge_back 219,
+dodge_roll 151, death_fall 108 — all 17 clips affected. GDD §20.3 already forbids this
+("do not mix uncontrolled imported root motion and script velocity without a clear
+owner"); code owns displacement everywhere (`forward_motion`, `dodge_speed`,
+`move_with_input`), so the clips were the violation. A 6-agent audit confirmed nothing in
+the project reads root motion — there is no AnimationTree and no `get_root_motion_*` call
+anywhere — so removing it breaks nothing.
+*Fix (assemble_v10):* the assembly now subtracts the straight line from each clip window's
+first Hips value to its last, rather than zeroing the channel. That kills net drift AND
+the mid-action start offset from trimming while PRESERVING sway around that line — run's
+per-stride hip drive, idle's weight shift, flinch's knockback all survive (verified: net
+drift 0.000 on all 17 clips, sway still 5–43 units). Zeroing outright, the first attempt,
+flattened that authored motion for no benefit on the 5 clips that never drifted.
+*Second half of the same bug — ROTATION:* the audit caught that trimming had also left
+net pelvis YAW (heavy_swing_2 166 deg, swing_3 57, heavy_swing 25), which counter-spins
+the model on blend-out exactly like the translation snapped it. Cause was mine: the source
+clips are all yaw-neutral over their full length, and the v8 windows cut mid-spin. New
+windows chosen yaw-neutral at the same lengths (scan_windows.py): now 0.2/0.5/1.2/4.3/1.1
+deg. Gameplay clip lengths unchanged.
+*Guard:* `tests/animation/root_motion_test.tscn` fails if any clip in the shipped GLB
+carries net horizontal drift — verified to FAIL on the pre-fix asset (naming all 10
+offenders) and pass on the fixed one, so a future re-export cannot silently regress it.
+`tools/check_root_motion.gd` prints per-clip drift vs sway. 22/22 suites green.
+**Known follow-up, NOT caused by this fix:** `walk_reference_speed` (3.0) and
+`run_reference_speed` (6.0) on HumanoidRig were never retuned to the imported clips'
+authored speeds, so feet skate against body speed during ordinary locomotion, and
+`run_speed_threshold` 6.5 means the run clip only appears while sprinting. Pre-existing;
+needs a measurement pass before retuning (two audit agents disagreed on the unit scale by
+2x, so the numbers must be re-derived rather than taken from the audit).
+
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
-`tests/animation/visual_swap_test.tscn`.
+`tests/animation/visual_swap_test.tscn`, `tests/animation/root_motion_test.tscn`.
