@@ -38,7 +38,11 @@ func enter(message: Dictionary = {}) -> void:
 	if _attack.animation_clip != &"":
 		clip = player.rig.best_clip(_attack.animation_clip, fallback)
 	var total: float = _attack.startup_time + _attack.active_time + _attack.recovery_time
-	player.rig.play_action(clip, total)
+	# A chain link cross-fades out of the previous swing so the combo reads as
+	# one continuous motion; the opener keeps the snappy default so its startup
+	# still reads as a distinct commitment (§20.1).
+	var blend: float = 0.18 if _chain_index > 0 else -1.0
+	player.rig.play_action(clip, total, false, blend)
 
 func exit() -> void:
 	player.combat.weapon_hitbox.end_attack()

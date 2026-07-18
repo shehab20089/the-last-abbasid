@@ -296,6 +296,21 @@ Automated: `tests/ui/credits_localization_test.tscn`.
       `locale="ar"`, relaunch — UI strings still read in English (fallback), nothing breaks;
       set back to `en`.
 
+## Packaged build (GDD §25.5 — "done" means done in a build)
+
+Build: `godot --headless --path . --export-debug "Windows Desktop" ../builds/windows/TheLastAbbasid.exe`
+(release swaps `--export-release`). The preset excludes `tests/`, `tools/`, `docs/`, the dev
+art-review scene, and the superseded unrigged C1 mesh + its 30 per-part textures.
+
+- [ ] The exported .exe launches with no console errors and reaches the title screen.
+- [ ] New Game → play → rest at a checkpoint → quit → relaunch → Continue restores the run
+      (proves `user://` save paths work outside the editor, not just in it).
+- [ ] Settings persist across a relaunch of the packaged build.
+- [ ] Fullscreen, VSync and resolution behave — these are deliberately skipped by the headless
+      suites and can ONLY be checked here.
+- [ ] Credits third-party notices render (they call `Engine.get_license_text()`, which behaves
+      differently in an exported build than in the editor).
+
 ## Milestone 7 (in progress) — Art import seam
 
 Automated: `tests/animation/visual_swap_test.tscn` (an import-shaped character — skeleton,

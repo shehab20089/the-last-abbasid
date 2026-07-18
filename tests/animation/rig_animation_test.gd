@@ -79,6 +79,26 @@ func _test_sequence(arena: Node) -> void:
 	for clip: StringName in [&"swing_2", &"swing_3", &"heavy_swing_2"]:
 		_check(_player.rig.has_clip(clip), "visual serves the %s clip" % clip)
 
+	# --- Weapon sockets: the imported character ships bones only, so the rig
+	# builds Blade/Shield itself. W1/W2 parent under these (§22.9).
+	var blade: Node = _player.rig.find_child("Blade", true, false)
+	var shield: Node = _player.rig.find_child("Shield", true, false)
+	_check(blade is BoneAttachment3D, "blade socket exists on the imported rig")
+	_check(shield is BoneAttachment3D, "shield socket exists on the imported rig")
+	if blade is BoneAttachment3D and shield is BoneAttachment3D:
+		_check((blade as BoneAttachment3D).bone_name.contains("Right"),
+				"blade socket rides the right hand")
+		_check((shield as BoneAttachment3D).bone_name.contains("Left"),
+				"shield socket rides the left hand")
+		# A socket that does not move with the skeleton is useless to weapons.
+		var before: Vector3 = (blade as Node3D).global_position
+		Input.action_press(&"move_forward")
+		await _wait(0.5)
+		Input.action_release(&"move_forward")
+		_check((blade as Node3D).global_position.distance_to(before) > 0.05,
+				"blade socket follows the animated hand")
+		await _wait(0.5)
+
 	# --- Heavy opens on the canonical overhead; chaining into the follow-up
 	# (queued in recovery) swaps to the finisher clip.
 	_tap(&"attack_heavy")

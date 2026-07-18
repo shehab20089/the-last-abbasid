@@ -36,6 +36,13 @@ const BLADE_ACTIVE_COLOR: Color = Color(1.0, 0.95, 0.72)
 @export var run_speed_threshold: float = 6.5
 ## Speed (m/s) the run clip was authored for (same contract as walk).
 @export var run_reference_speed: float = 6.0
+## Cross-fade into a one-shot action. Short on purpose: an attack's startup
+## and a hit reaction must register on the frame they happen (§20.1 combat
+## clarity), so this buys smoothness without softening the read.
+@export var action_blend_seconds: float = 0.12
+## Cross-fade between locomotion clips, where nothing needs to read sharply
+## and popping between idle/walk/run is the thing that looks cheap.
+@export var locomotion_blend_seconds: float = 0.25
 ## Yaw (degrees) applied to an imported visual so its front matches the
 ## rig's forward (−Z, per GDD §10). Mixamo characters face +Z, so they
 ## need 180. The box mannequin already faces −Z (offset 0).
@@ -173,9 +180,22 @@ func _find_animation_player(root: Node) -> AnimationPlayer:
 	var found: Array[Node] = root.find_children("*", "AnimationPlayer", true, false)
 	return found[0] as AnimationPlayer if not found.is_empty() else null
 
+## Hand bones to socket weapons onto, in preference order. A skeleton that
+## names its bones differently is supported by extending these lists, not by
+## re-authoring every character asset.
+const BLADE_BONES: PackedStringArray = ["mixamorig_RightHand", "RightHand", "hand.R", "Hand_R"]
+const SHIELD_BONES: PackedStringArray = ["mixamorig_LeftHand", "LeftHand", "hand.L", "Hand_L"]
+
 func _find_mounts(root: Node) -> void:
 	_blade = root.find_child("Blade", true, false) as Node3D
 	_shield = root.find_child("Shield", true, false) as Node3D
+	# An imported character usually ships bones and nothing else, so build the
+	# sockets it lacks. Weapon art (W1/W2) parents under these, and gameplay
+	# code keeps talking only to Blade/Shield either way (§22.9).
+	if _blade == null:
+		_blade = _create_bone_socket(root, "Blade", BLADE_BONES)
+	if _shield == null:
+		_shield = _create_bone_socket(root, "Shield", SHIELD_BONES)
 	_blade_material = null
 	if _blade == null:
 		return
@@ -191,6 +211,26 @@ func _find_mounts(root: Node) -> void:
 		_blade_material = source.duplicate() as BaseMaterial3D
 		blade_mesh.set_surface_override_material(0, _blade_material)
 		_blade_base_color = _blade_material.albedo_color
+
+## Attaches an empty socket to the first candidate bone the skeleton has, or
+## returns null when the visual has no skeleton (the box mannequin, which
+## ships its own Blade/Shield nodes and never reaches here).
+func _create_bone_socket(root: Node, socket_name: String, candidates: PackedStringArray) -> Node3D:
+	var skeletons: Array[Node] = root.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return null
+	var skeleton: Skeleton3D = skeletons[0] as Skeleton3D
+	for bone_name: String in candidates:
+		if skeleton.find_bone(bone_name) == -1:
+			continue
+		var socket: BoneAttachment3D = BoneAttachment3D.new()
+		socket.name = socket_name
+		skeleton.add_child(socket)
+		socket.bone_name = bone_name  # set after reparent so the skeleton resolves
+		return socket
+	push_warning("HumanoidRig: no bone found for the %s socket; weapons will not attach."
+			% socket_name)
+	return null
 
 func _reapply_state() -> void:
 	if _identity_applied:
@@ -222,9 +262,23 @@ func has_clip(clip: StringName) -> bool:
 func best_clip(preferred: StringName, fallback: StringName) -> StringName:
 	return preferred if has_clip(preferred) else fallback
 
+## Poses that should ease in rather than snap. A shield does not appear, and
+## a flask does not teleport to the mouth — but a flinch has to land on the
+## frame the hit does, so it stays under the default.
+const CLIP_BLEND_OVERRIDES: Dictionary = {
+	&"flinch": 0.05,
+	&"block_pose": 0.18,
+	&"block_walk": 0.18,
+	&"heal_drink": 0.20,
+	&"death_fall": 0.15,
+}
+
 ## Plays a one-shot clip. duration > 0 time-scales the clip to it; hold
-## keeps the final pose (death) instead of resuming locomotion.
-func play_action(clip: StringName, duration: float = -1.0, hold: bool = false) -> void:
+## keeps the final pose (death) instead of resuming locomotion. blend < 0
+## takes the per-clip default — callers pass one only when the transition
+## itself carries meaning (a combo link flowing out of the previous swing).
+func play_action(clip: StringName, duration: float = -1.0, hold: bool = false,
+		blend: float = -1.0) -> void:
 	var resolved: StringName = _resolve_clip(clip)
 	if _player == null or not _player.has_animation(resolved):
 		push_warning("HumanoidRig: unknown clip '%s'." % clip)
@@ -236,7 +290,10 @@ func play_action(clip: StringName, duration: float = -1.0, hold: bool = false) -
 		var animation: Animation = _player.get_animation(resolved)
 		playback_scale = animation.length / maxf(duration, 0.05)
 	_player.speed_scale = playback_scale
-	_player.play(resolved, 0.1)
+	var blend_time: float = blend
+	if blend_time < 0.0:
+		blend_time = float(CLIP_BLEND_OVERRIDES.get(clip, action_blend_seconds))
+	_player.play(resolved, blend_time)
 	_current_clip = clip
 
 func clear_action() -> void:
@@ -261,7 +318,7 @@ func _play_clip(clip: StringName, speed: float) -> void:
 	_player.speed_scale = speed
 	if _current_clip != clip:
 		_current_clip = clip
-		_player.play(resolved, 0.25)
+		_player.play(resolved, locomotion_blend_seconds)
 
 func _on_animation_finished(_animation: StringName) -> void:
 	if _action_active and not _action_hold:

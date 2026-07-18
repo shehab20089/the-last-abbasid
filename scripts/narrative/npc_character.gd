@@ -25,7 +25,10 @@ func _ready() -> void:
 	_name_label.text = npc_name
 
 func get_prompt() -> String:
-	return "Talk to %s" % npc_name
+	# Translate the parts, not the composed result: "Talk to Ibn Rashid" can
+	# never match a translation key, and the phrasing around the name differs
+	# per language (§5.2).
+	return tr("Talk to %s") % tr(npc_name)
 
 func interact(_player_node: Node) -> void:
 	if not GameSession.get_world_flag(met_flag):
@@ -34,8 +37,11 @@ func interact(_player_node: Node) -> void:
 	else:
 		NarrativeUi.push(get_tree(), _prefixed(repeat_lines))
 
+## Speaker name and line are each translated before being composed — the
+## composed string is not a translatable unit, and the UI's own tr() then
+## passes it through untouched.
 func _prefixed(lines: PackedStringArray) -> PackedStringArray:
 	var result: PackedStringArray = []
 	for line: String in lines:
-		result.append("%s: %s" % [npc_name, line])
+		result.append("%s: %s" % [tr(npc_name), tr(line)])
 	return result

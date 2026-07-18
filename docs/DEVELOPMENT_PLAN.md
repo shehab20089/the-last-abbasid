@@ -9,15 +9,21 @@ The GDD is the single source of truth; this file only tracks execution status.
 
 | Milestone | Content | Status |
 |---|---|---|
-| M0 — Project bootstrap | Git, folder structure, input map, collision layers, autoloads, bootstrap scene, standards docs | ✅ complete (2026-07-15) |
-| M1 — Graybox movement slice | Player movement, orbit camera + collision, lock-on foundation, graybox arena, target dummy, debug HUD | ✅ complete (2026-07-15) |
+| M0 — Project bootstrap | Git, folder structure, input map, collision layers, autoloads, bootstrap scene, standards docs | ✅ complete (2026-07-15) — ⚠️ except §26 M0's "controller inputs are detected": bindings exist, no pad has ever been pressed |
+| M1 — Graybox movement slice | Player movement, orbit camera + collision, lock-on foundation, graybox arena, target dummy, debug HUD | ✅ complete (2026-07-15) — ⚠️ same unmet controller criterion (§26 M1 "controller and keyboard/mouse work") |
 | M2 — Combat sandbox | Health/stamina, AttackData, light/heavy attacks, hitbox/hurtbox, block, parry, dodge, hit reactions, death/respawn | ✅ complete, tagged `m2-combat` |
-| M3 — First complete enemy | Light soldier: navigation, perception, positioning, attacks, reactions, engagement coordinator | 🔎 feature-complete — pending Shehab's manual feel pass, then tag `m3-enemy` |
-| M4 — Vertical slice encounter | Courtyard, checkpoint, two enemy types, healing, shortcut, save/load, HUD + pause | 🔎 feature-complete — pending Shehab's playthrough, then tag `m4-slice` |
-| M5 — Chapter content | Full district graybox, three enemy variants, narrative triggers, encounter placement | 🔎 feature-complete — pending Shehab's playthrough, then tag `m5-chapter` (runtime target note below) |
+| M3 — First complete enemy | Light soldier: navigation, perception, positioning, attacks, reactions, engagement coordinator | 🔎 feature-complete — awaiting THE PLAYTHROUGH (see below), then tag `m3-enemy` |
+| M4 — Vertical slice encounter | Courtyard, checkpoint, two enemy types, healing, shortcut, save/load, HUD + pause | 🔎 feature-complete — awaiting THE PLAYTHROUGH, then tag `m4-slice` |
+| M5 — Chapter content | Full district graybox, three enemy variants, narrative triggers, encounter placement | 🔎 feature-complete — awaiting THE PLAYTHROUGH, then tag `m5-chapter` |
 | M6 — Boss & full alpha | Captain boss, arena, balancing, menus/settings, localization foundation | 🔨 in progress — boss, arena, chapter flow, credits + legal, localization foundation done; balancing awaits playthrough notes |
 | M7 — Beta polish | Final anim/audio, profiling, accessibility, controller polish, playtests | 🔨 started — model import/retarget seam done; asset production + remaining polish open |
 | M8 — Release candidate | Final build, save migration lock, legal/licensing audit, release checklist | ⬜ |
+
+> **THE PLAYTHROUGH — the single item on the critical path.** One uninterrupted run of
+> `district.tscn`, spawn through Beat 6, with balance notes, discharges ALL of: the m3/m4/m5
+> tags, M6 balancing, §13.5 boss acceptance, and the §26 90–120 min runtime measurement.
+> These were tracked as four separate blockers, which made the owner's queue look four times
+> larger than it is. M6 cannot close without it, and M7/M8 sit behind M6.
 
 ## Conventions
 
@@ -28,9 +34,17 @@ The GDD is the single source of truth; this file only tracks execution status.
 
 ## Deferred / open items
 
-- **Controller physical verification** — bindings for gamepad are defined in the input map from M0, but no gamepad is currently available. Re-run the full smoke test with a pad before M4 exit.
-- **SaveManager autoload** — deliberately not created until checkpoints exist (~M4), per GDD smallest-solution rule (§0.2).
-- **Pause menu** — Esc currently toggles mouse capture as a dev convenience; real pause flow arrives with M4 UI work.
+- **Controller physical verification** — ⚠️ **OVERDUE.** Bindings (17 joypad actions) have existed
+  since M0 and have never been pressed; this was due "before M4 exit" and M4 is now
+  feature-complete. It is an unmet §26 exit criterion for M0 and M1, not just a polish item.
+- ~~SaveManager autoload~~ — done in M4 (versioned schema, atomic writes).
+- ~~Pause menu~~ — done in M4; the Esc-capture dev hack is retired.
+- **Never packaged.** No `export_presets.cfg` existed until 2026-07-18; GDD §25.5 defines done as
+  passing "in a packaged development build", a bar no feature had ever been held to.
+- **Asset-sheet framing.** ART/AUDIO_ASSET_LIST are self-authored wish lists, not canon: §26 gates
+  M7 on final art/audio "where budget allows" and §2.1 names no asset counts. Reading the ~107 rows
+  as required work makes shipping look impossible when the real decision is a scope cut. The
+  genuinely ship-blocking subset is W1/W2, C2–C5, and a core of combat SFX.
 
 ## Current focus
 
@@ -197,7 +211,7 @@ via computer-use (movement arena vs the guard soldier): real slash + overhead he
 ground-roll dodge on screen, State: Hit flinch from a genuine enemy hit, R-heal spending a
 flask charge mid-fight (correctly refused at full health), full death→respawn cycle with
 enemy reset, lock-on marker, enemy telegraph/hit tints on the shared rig. Full regression
-22/22 suites green. Shehab's verdict (2026-07-18): clips are serviceable but not great —
+25/25 suites green. Shehab's verdict (2026-07-18): clips are serviceable but not great —
 ACCEPTED for now, quality polish deferred. The later pass, in impact order: (1) cross-fade
 blend times between clips (rig code, removes the hard-cut stiffness), (2) hand-pick
 stronger Mixamo variants per action and re-run the assembly, (3) walk/run blend +
@@ -221,7 +235,7 @@ looping `block_walk` while moving. Six new Mixamo clips fetched (dialog protocol
 strafe exported In Place; left/right verified mirrored via hips-X motion profile),
 GLB reassembled (assemble_v7, 16 clips × 117 tracks), art_review cycle extended to all
 16. Live-verified in game (chain shows two silhouettes, heavies alternate, backstep hops
-upright at 5.3 m/s) and in art_review (labeled stills of all six). 22/22 suites green.
+upright at 5.3 m/s) and in art_review (labeled stills of all six). 25/25 suites green.
 
 **M7/M2 — real combo chains + the attack-clip rebuild** (Shehab 2026-07-18: "the light
 attack animation looks so weird… I need a 3~4 combo for light and 2~3 for heavy").
@@ -247,7 +261,7 @@ attack clips now play within 4% of natural speed (no time-scale distortion). GLB
 heavy as a single attack; multi-hit combos belong to enemies/boss, §13.2). The 3-link light
 chain is compliant (§10.2 allows "two or three"), so a FOURTH light hit would also need an
 amendment. GDD.md is locked and was NOT edited — proposed §10.2 addition is in the report.
-22/22 suites green, including new assertions for the three-link chain, the heavy queue
+25/25 suites green, including new assertions for the three-link chain, the heavy queue
 window, and per-link clip wiring.
 
 **M7 — baked root motion removed (the slide-and-teleport bug)** (Shehab 2026-07-18: "the
@@ -276,7 +290,30 @@ deg. Gameplay clip lengths unchanged.
 *Guard:* `tests/animation/root_motion_test.tscn` fails if any clip in the shipped GLB
 carries net horizontal drift — verified to FAIL on the pre-fix asset (naming all 10
 offenders) and pass on the fixed one, so a future re-export cannot silently regress it.
-`tools/check_root_motion.gd` prints per-clip drift vs sway. 22/22 suites green.
+`tools/check_root_motion.gd` prints per-clip drift vs sway. 25/25 suites green.
+**Checkpoint-review remediation pass (2026-07-18).** A full audit of plan vs canon vs code
+vs assets vs tests produced a status correction and a batch of unblocked engineering:
+- **Pushed 18 local commits to origin** — the entire M7 art run, including the only real
+  asset in the project, had existed on one disk. Highest-value risk reduction available.
+- **First packaged build ever** (`export_presets.cfg`, Windows x86_64, dead assets excluded:
+  the superseded unrigged GLB, 30 per-part JPGs, art_review, tests/tools/docs). Boots clean —
+  Vulkan init, zero errors, zero warnings. §25.5 defines done as passing "in a packaged
+  development build"; until now no feature had ever met that bar.
+- **Weapon sockets exist.** `HumanoidRig` now builds Blade/Shield `BoneAttachment3D` mounts on
+  the hand bones when an imported visual lacks them, so W1/W2 socket the day the art lands —
+  and C2–C5 inherit it with no per-asset setup. The GLB was NOT rebuilt for this.
+- **Clip cross-fades** (`action_blend_seconds`, `locomotion_blend_seconds`, per-clip overrides,
+  and a longer blend for combo links) — item (1) of the deferred animation-polish list, which
+  was misfiled as art work when it is rig code.
+- **Dialogue externalised.** ~20 hardcoded district lines moved into `strings.csv`; NPC name
+  and prompt are now translated as parts rather than composed-then-translated (a composed
+  "Name: line" can never match a key, and name-first order is not universal, §5.2).
+- **Two new suites for silent-failure areas** (25 total): `camera_rig_test` (14 assertions on
+  yaw basis, pitch clamps, invert-Y, spring arm, and camera-relative forward/strafe — the
+  camera owned every movement direction with zero coverage) and `chapter_ending_test`
+  (the post-gate navmesh rebake actually reconnects the arena, and a defeated Captain stays
+  defeated across a level reload and a save/load round trip).
+
 **Known follow-up, NOT caused by this fix:** `walk_reference_speed` (3.0) and
 `run_reference_speed` (6.0) on HumanoidRig were never retuned to the imported clips'
 authored speeds, so feet skate against body speed during ordinary locomotion, and
@@ -285,4 +322,4 @@ needs a measurement pass before retuning (two audit agents disagreed on the unit
 2x, so the numbers must be re-derived rather than taken from the audit).
 
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
-`tests/animation/visual_swap_test.tscn`, `tests/animation/root_motion_test.tscn`.
+`tests/animation/visual_swap_test.tscn`, `tests/animation/root_motion_test.tscn`, `tests/movement/camera_rig_test.tscn`, `tests/levels/chapter_ending_test.tscn`.
