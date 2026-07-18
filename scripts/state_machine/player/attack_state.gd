@@ -29,7 +29,13 @@ func enter(message: Dictionary = {}) -> void:
 	_phase = PHASE_STARTUP
 	_phase_time_left = _attack.startup_time
 	player.combat.set_blade_visible(true)
-	var clip: StringName = &"heavy_swing" if _attack.causes_heavy_hit_reaction else &"swing"
+	var fallback: StringName = &"heavy_swing" if _attack.causes_heavy_hit_reaction else &"swing"
+	var clip: StringName = fallback
+	if _attack.animation_clip != &"":
+		clip = player.rig.best_clip(_attack.animation_clip, fallback)
+	elif _attack.causes_heavy_hit_reaction:
+		# Heavies have no gameplay chain (§10.2) — alternate the visual only.
+		clip = player.combat.next_heavy_clip()
 	var total: float = _attack.startup_time + _attack.active_time + _attack.recovery_time
 	player.rig.play_action(clip, total)
 

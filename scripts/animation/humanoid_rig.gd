@@ -30,6 +30,12 @@ const BLADE_ACTIVE_COLOR: Color = Color(1.0, 0.95, 0.72)
 ## Speed (m/s) the walk clip was authored for; walk playback scales
 ## against it. Retune per imported character if its cycle differs.
 @export var walk_reference_speed: float = 3.0
+## Above this speed locomotion switches to the run clip (sprint). Sits
+## between the player's move (5) and sprint (8) speeds; enemies stay below
+## it, and a visual without a run clip keeps scaling walk instead.
+@export var run_speed_threshold: float = 6.5
+## Speed (m/s) the run clip was authored for (same contract as walk).
+@export var run_reference_speed: float = 6.0
 ## Yaw (degrees) applied to an imported visual so its front matches the
 ## rig's forward (−Z, per GDD §10). Mixamo characters face +Z, so they
 ## need 180. The box mannequin already faces −Z (offset 0).
@@ -142,7 +148,7 @@ func _bind_player(player: AnimationPlayer) -> void:
 ## action clears itself (idle/walk while moving, block while guarding).
 ## Imported clips import non-looping by default; the mannequin's code-built
 ## clips already loop, so this is a no-op there.
-const LOOPING_CLIPS: Array[StringName] = [&"idle", &"walk", &"run", &"block_pose"]
+const LOOPING_CLIPS: Array[StringName] = [&"idle", &"walk", &"run", &"block_pose", &"block_walk"]
 
 func _apply_loops() -> void:
 	for clip: StringName in LOOPING_CLIPS:
@@ -202,8 +208,19 @@ func update_locomotion(speed: float) -> void:
 		return
 	if speed < 0.2:
 		_play_clip(&"idle", 1.0)
+	elif speed > run_speed_threshold and has_clip(&"run"):
+		_play_clip(&"run", clampf(speed / maxf(run_reference_speed, 0.1), 0.6, 2.0))
 	else:
 		_play_clip(&"walk", clampf(speed / maxf(walk_reference_speed, 0.1), 0.6, 2.4))
+
+## True when the current visual serves this clip (bare or namespaced).
+func has_clip(clip: StringName) -> bool:
+	return _player != null and _player.has_animation(_resolve_clip(clip))
+
+## The preferred clip when the visual provides it, else the fallback —
+## how states use OPTIONAL_CLIPS without caring what the asset shipped.
+func best_clip(preferred: StringName, fallback: StringName) -> StringName:
+	return preferred if has_clip(preferred) else fallback
 
 ## Plays a one-shot clip. duration > 0 time-scales the clip to it; hold
 ## keeps the final pose (death) instead of resuming locomotion.

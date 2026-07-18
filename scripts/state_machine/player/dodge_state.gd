@@ -17,7 +17,23 @@ func enter(message: Dictionary = {}) -> void:
 	# Directional dodges turn the body into the dodge; backsteps keep facing.
 	if not is_backstep and not player.targeting.is_locked():
 		player.face_direction(_direction)
-	player.rig.play_action(&"dodge_roll", player.stats.dodge_duration)
+	player.rig.play_action(_pick_clip(is_backstep), player.stats.dodge_duration)
+
+## Unlocked directional dodges rotate the body into the dodge, so the
+## forward roll reads right. Locked dodges and backsteps keep facing the
+## threat — pick a directional clip (falling back to the roll until the
+## visual ships dodge_back/left/right, see RigAnimations.OPTIONAL_CLIPS).
+func _pick_clip(is_backstep: bool) -> StringName:
+	if not is_backstep and not player.targeting.is_locked():
+		return &"dodge_roll"
+	var local: Vector3 = player.global_transform.basis.inverse() * _direction
+	if local.z > 0.4:  # rig forward is -Z, so +Z is away from facing
+		return player.rig.best_clip(&"dodge_back", &"dodge_roll")
+	if local.x < -0.4:
+		return player.rig.best_clip(&"dodge_left", &"dodge_roll")
+	if local.x > 0.4:
+		return player.rig.best_clip(&"dodge_right", &"dodge_roll")
+	return &"dodge_roll"
 
 func exit() -> void:
 	player.defense.invulnerable = false

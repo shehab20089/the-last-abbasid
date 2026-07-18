@@ -34,6 +34,13 @@ func physics_update(delta: float) -> void:
 		var block_speed: float = player.stats.move_speed * player.stats.block_move_speed_multiplier
 		player.move_with_input(move_input, block_speed, delta)
 	player.rotate_toward_focus(delta)
+	# Guard strafe: swap the held pose for the block-walk loop while moving
+	# (falls back to the static pose until the visual ships block_walk).
+	var desired: StringName = &"block_pose"
+	if move_input != Vector2.ZERO:
+		desired = player.rig.best_clip(&"block_walk", &"block_pose")
+	if player.rig.get_current_clip() != desired:
+		player.rig.play_action(desired)
 
 func handle_input(event: InputEvent) -> void:
 	if try_start_dodge_from_input(event):

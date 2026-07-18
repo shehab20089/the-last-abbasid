@@ -70,13 +70,13 @@ locomotion; committed attacks may use exported motion curves (§20.3).
 |---|---|---|---|
 | A1 | Idle | `idle` | P0 |
 | A2 | Walk + run blend (8-dir or blendspace) | `walk` | P0 |
-| A3 | Sprint | (walk, sped up) | P0 |
+| A3 | Sprint | `run` (optional clip, wired) | P0 |
 | A4 | Combat strafe blend (lock-on) | — new | P0 |
-| A5 | Light attack chain (2 swings) | `swing` | P0 |
-| A6 | Heavy attack (two-handed overhead) | `heavy_swing` | P0 |
-| A7 | Block enter / hold / blocked-hit reaction | `block_pose` | P0 |
+| A5 | Light attack chain (2 swings) | `swing` + `swing_2` (optional, wired via `AttackData.animation_clip`) | P0 |
+| A6 | Heavy attack (two-handed overhead; visual variant alternates) | `heavy_swing` + `heavy_swing_2` (optional, wired) | P0 |
+| A7 | Block enter / hold / blocked-hit reaction; guard strafe | `block_pose` + `block_walk` (optional, wired) | P0 |
 | A8 | Parry (distinct, §17.4 unmistakable) | — new | P0 |
-| A9 | Dodge roll, 4 directions + backstep | `dodge_roll` | P0 |
+| A9 | Dodge roll, 4 directions + backstep | `dodge_roll` + `dodge_back`/`dodge_left`/`dodge_right` (optional, wired for locked-on + backstep) | P0 |
 | A10 | Heal drink | `heal_drink` | P0 |
 | A11 | Hit reactions: light flinch + heavy stumble | `flinch` | P0 |
 | A12 | Guard-break stagger (long, punishable) | (flinch, stretched) | P0 |
@@ -181,7 +181,10 @@ skeleton compatible with retargeting · ~1.8 m scale, forward −Z · PBR textur
 materials must accept the rig's tint/flash recoloring · combat clips either match AttackData
 timings or include §20.4 animation events. The engine seam is BUILT (M7 visual swap): clips
 must use the `RigAnimations.CANONICAL_CLIPS` names (idle, walk, swing, heavy_swing,
-block_pose, dodge_roll, flinch, heal_drink, death_fall — the rig warns per missing clip and
+block_pose, dodge_roll, flinch, heal_drink, death_fall) — plus, optionally, the
+`RigAnimations.OPTIONAL_CLIPS` variety set (run, swing_2, heavy_swing_2, dodge_back,
+dodge_left, dodge_right, block_walk): states pick these via `HumanoidRig.best_clip()` and
+fall back to the canonical clip silently when absent (the rig warns per missing CANONICAL clip and
 degrades cosmetically), weapon mounts are nodes NAMED `Blade`/`Shield` (e.g. under
 BoneAttachment3D hand sockets), and materials are picked up from mesh surfaces automatically.
 Import order per character: import GLB → retarget skeleton in the import dock → assign the

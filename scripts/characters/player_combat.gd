@@ -18,6 +18,7 @@ var weapon_hitbox: Hitbox = null
 var _stamina: StaminaComponent = null
 var _rig: HumanoidRig = null
 var _light_chain: Array[AttackData] = []
+var _heavy_variant: bool = false
 
 func _ready() -> void:
 	weapon_hitbox = get_node_or_null(weapon_hitbox_path) as Hitbox
@@ -43,6 +44,14 @@ func get_light_attack(index: int) -> AttackData:
 	if index < 0 or index >= _light_chain.size():
 		return null
 	return _light_chain[index]
+
+## Alternates the heavy's clip between visits (presentation only, §22.9);
+## without the variant clip every heavy stays the canonical overhead.
+func next_heavy_clip() -> StringName:
+	_heavy_variant = not _heavy_variant
+	if _heavy_variant and _rig != null:
+		return _rig.best_clip(&"heavy_swing_2", &"heavy_swing")
+	return &"heavy_swing"
 
 func can_start(attack: AttackData) -> bool:
 	return attack != null and _stamina != null and _stamina.can_afford(attack.stamina_cost)

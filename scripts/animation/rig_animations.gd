@@ -14,6 +14,14 @@ const CANONICAL_CLIPS: Array[StringName] = [
 	&"dodge_roll", &"flinch", &"heal_drink", &"death_fall",
 ]
 
+## Variety clips a visual MAY provide (combo second hit, heavy variant,
+## directional dodges, guard walk, sprint cycle). Missing ones fall back to
+## their canonical counterpart silently — no warning, gameplay unchanged.
+const OPTIONAL_CLIPS: Array[StringName] = [
+	&"run", &"swing_2", &"heavy_swing_2", &"dodge_back", &"dodge_left",
+	&"dodge_right", &"block_walk",
+]
+
 static func build_library() -> AnimationLibrary:
 	var library: AnimationLibrary = AnimationLibrary.new()
 	library.add_animation(&"idle", _idle())

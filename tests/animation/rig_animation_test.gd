@@ -44,6 +44,12 @@ func _test_sequence(arena: Node) -> void:
 	Input.action_press(&"move_forward")
 	await _wait(0.6)
 	_check(_player.rig.get_current_clip() == &"walk", "walk clip while moving")
+	# Sprinting crosses run_speed_threshold: the run clip takes over (the
+	# C1 visual ships one; a visual without it would keep scaling walk).
+	Input.action_press(&"sprint")
+	await _wait(0.8)
+	_check(_player.rig.get_current_clip() == &"run", "sprint plays the run clip")
+	Input.action_release(&"sprint")
 	Input.action_release(&"move_forward")
 	await _wait(0.6)
 	_check(_player.rig.get_current_clip() == &"idle", "returns to idle clip")
@@ -57,6 +63,15 @@ func _test_sequence(arena: Node) -> void:
 	_check(not _player.rig.is_action_active() and _player.rig.get_current_clip() == &"idle",
 			"action releases back to locomotion")
 
+	# --- Combo wiring: the chain's second hit asks for its own clip and the
+	# rig resolves it (falling back to swing until the visual ships swing_2).
+	var light_2: AttackData = _player.combat.get_light_attack(1)
+	_check(light_2 != null and light_2.animation_clip == &"swing_2",
+			"light chain second hit requests swing_2")
+	var resolved_combo: StringName = _player.rig.best_clip(&"swing_2", &"swing")
+	_check(resolved_combo == &"swing_2" or resolved_combo == &"swing",
+			"combo clip resolves with fallback")
+
 	# --- Heavy attack uses the heavy clip.
 	_tap(&"attack_heavy")
 	var heavy_seen: bool = await _poll(0.5, func() -> bool:
@@ -64,20 +79,29 @@ func _test_sequence(arena: Node) -> void:
 	_check(heavy_seen, "heavy attack plays the heavy swing clip")
 	await _wait(1.5)
 
-	# --- Block pose while holding, cleared on release.
+	# --- Block pose while holding, cleared on release; strafing while
+	# guarding swaps to block_walk when the visual provides it.
 	_tap_press(&"block_parry")
 	var block_seen: bool = await _poll(0.4, func() -> bool:
 		return _player.rig.get_current_clip() == &"block_pose")
 	_check(block_seen, "blocking holds the block pose")
+	Input.action_press(&"move_forward")
+	await _wait(0.4)
+	var guard_move_clip: StringName = _player.rig.get_current_clip()
+	_check(guard_move_clip == _player.rig.best_clip(&"block_walk", &"block_pose"),
+			"guard strafe uses the block-walk loop (or pose fallback)")
+	Input.action_release(&"move_forward")
 	_tap_release(&"block_parry")
 	await _wait(0.4)
 	_check(_player.rig.get_current_clip() != &"block_pose", "block pose clears on release")
 
-	# --- Dodge clip.
+	# --- Dodge: a backstep keeps facing, so it asks for the directional
+	# back-dodge (falling back to the roll until the visual ships it).
 	_tap(&"dodge")
+	var backstep_clip: StringName = _player.rig.best_clip(&"dodge_back", &"dodge_roll")
 	var dodge_seen: bool = await _poll(0.3, func() -> bool:
-		return _player.rig.get_current_clip() == &"dodge_roll")
-	_check(dodge_seen, "dodge plays the roll clip")
+		return _player.rig.get_current_clip() == backstep_clip)
+	_check(dodge_seen, "backstep dodge picks the directional clip")
 	await _wait(0.7)
 
 	# --- Enemies share the rig.

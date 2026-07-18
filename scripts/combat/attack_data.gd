@@ -17,3 +17,6 @@ extends Resource
 @export var causes_heavy_hit_reaction: bool = false
 @export var forward_motion: float = 0.0
 @export var hit_stop_seconds: float = 0.04
+## Presentation only (§22.9): the rig clip this attack plays. Empty = the
+## weight default (swing / heavy_swing); a missing clip falls back to it.
+@export var animation_clip: StringName = &""
