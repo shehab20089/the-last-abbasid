@@ -120,6 +120,24 @@ func _test_sequence(arena: Node) -> void:
 			_check(longest > 0.35 and longest < 1.4,
 					"%s art renders at human scale (%.2f m)" % [socket_name, longest])
 
+	# --- The shield must present its BOSS to the enemy. Flipped, it shows the
+	# concave inside and reads as broken — and nothing else here would catch it,
+	# because the socket, scale and visibility are all still correct.
+	var shield_socket: Node3D = _player.rig.find_child("Shield", true, false) as Node3D
+	if shield_socket != null and shield_socket.get_child_count() > 0:
+		var shield_art: Node3D = shield_socket.get_child(0) as Node3D
+		for clip: StringName in [&"idle", &"block_pose"]:
+			_player.rig.play_action(clip)
+			await _wait(0.35)
+			# art +Y is the disc's face normal (the disc lies in art X-Z).
+			var face_normal: Vector3 = (shield_art.global_transform.basis * Vector3.UP).normalized()
+			var player_forward: Vector3 = -_player.global_transform.basis.z
+			_check(face_normal.dot(player_forward) > 0.0,
+					"shield boss faces outward during %s (dot %.2f)"
+					% [clip, face_normal.dot(player_forward)])
+		_player.rig.clear_action()
+		await _wait(0.4)
+
 	# --- Heavy opens on the canonical overhead; chaining into the follow-up
 	# (queued in recovery) swaps to the finisher clip.
 	_tap(&"attack_heavy")
