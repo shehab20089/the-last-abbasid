@@ -135,6 +135,23 @@ func _test_sequence(arena: Node) -> void:
 			_check(face_normal.dot(player_forward) > 0.0,
 					"shield boss faces outward during %s (dot %.2f)"
 					% [clip, face_normal.dot(player_forward)])
+		# The fist must sit BEHIND the shield's face, not inside it. Centred on
+		# the disc, the hand punches out through the dome and boss.
+		var shield_mesh_nodes: Array[Node] = shield_art.find_children("*", "MeshInstance3D", true, false)
+		if not shield_mesh_nodes.is_empty():
+			var shield_mesh: MeshInstance3D = shield_mesh_nodes[0] as MeshInstance3D
+			var skeletons: Array[Node] = _player.rig.find_children("*", "Skeleton3D", true, false)
+			if not skeletons.is_empty():
+				var skeleton: Skeleton3D = skeletons[0] as Skeleton3D
+				var fist: Vector3 = Vector3.ZERO
+				for finger: String in ["Index1", "Middle1", "Ring1", "Pinky1"]:
+					var bone: int = skeleton.find_bone("mixamorig_LeftHand%s" % finger)
+					fist += skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
+				fist /= 4.0
+				var in_shield: Vector3 = shield_mesh.global_transform.affine_inverse() * fist
+				_check(in_shield.y < -0.02,
+						"fist sits behind the shield face, not through it (local y %.3f)"
+						% in_shield.y)
 		_player.rig.clear_action()
 		await _wait(0.4)
 

@@ -63,7 +63,7 @@ blade_scene = ExtResource("31_w1")
 shield_scene = ExtResource("32_w2")
 blade_position = Vector3(0, 0.093, 0)
 blade_rotation_degrees = Vector3(7.2, -91.2, -90.1)
-shield_position = Vector3(0, 0.0985, 0.0007)
+shield_position = Vector3(-0.0004, 0.0989, -0.0393)
 shield_rotation_degrees = Vector3(-2.5, -89.5, 89.6)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
