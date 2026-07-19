@@ -61,6 +61,10 @@ visual_scene = ExtResource("27_c1")
 visual_yaw_degrees = 180.0
 blade_scene = ExtResource("31_w1")
 shield_scene = ExtResource("32_w2")
+blade_position = Vector3(0, 0.093, 0)
+blade_rotation_degrees = Vector3(7.2, -91.2, -90.1)
+shield_position = Vector3(0, 0.0985, 0.0007)
+shield_rotation_degrees = Vector3(-2.5, -89.5, -90.4)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
