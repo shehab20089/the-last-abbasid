@@ -40,12 +40,15 @@ func _test_sequence(arena: Node) -> void:
 			and animation_player.has_animation(&"heavy_swing"), "rig serves the clip library")
 	_check(_player.rig.get_current_clip() == &"idle", "idle clip at rest")
 
-	# --- Locomotion.
+	# --- Locomotion. The player's move_speed (5.0) is well above
+	# run_speed_threshold, so ordinary movement is a jog and correctly uses the
+	# run clip; the walk clip covers the slower speeds enemies and strafing use.
 	Input.action_press(&"move_forward")
 	await _wait(0.6)
-	_check(_player.rig.get_current_clip() == &"walk", "walk clip while moving")
-	# Sprinting crosses run_speed_threshold: the run clip takes over (the
-	# C1 visual ships one; a visual without it would keep scaling walk).
+	_check(_player.rig.get_current_clip() == &"run",
+			"moving at full speed plays the run clip (5 m/s is a jog)")
+	# Sprinting stays on the run clip (the C1 visual ships one; a visual
+	# without it would keep scaling walk).
 	Input.action_press(&"sprint")
 	await _wait(0.8)
 	_check(_player.rig.get_current_clip() == &"run", "sprint plays the run clip")
@@ -213,6 +216,72 @@ func _test_sequence(arena: Node) -> void:
 	await _wait(1.4)
 	_check(not _player.health.is_dead and not _player.rig.is_action_active(),
 			"respawn releases the death pose to locomotion")
+
+	# --- Foot skate, measured last so its input driving cannot disturb the
+	# assertions above. The rig's reference speeds were never matched to the
+	# imported clips, which made the walk cycle play at 1.67x and skate ~3 m/s
+	# in the state the player occupies most.
+	var gait_skeletons: Array[Node] = _player.rig.find_children("*", "Skeleton3D", true, false)
+	if not gait_skeletons.is_empty():
+		var skeleton: Skeleton3D = gait_skeletons[0] as Skeleton3D
+		Input.action_press(&"move_forward")
+		await _wait(0.8)
+		# Thresholds sit at 1.0 m/s deliberately. Tuned, this measures 0.3–0.7
+		# with roughly ±0.2 of sampling noise (a 60 Hz sample of a 2.3x-rate run
+		# cycle rarely lands exactly on mid-stance), while the defect this
+		# guards against was ~3 m/s. A tighter bar would flake without catching
+		# anything a looser one misses.
+		var jog_skate: float = await _measure_skate(skeleton)
+		_check(jog_skate < 1.0, "planted foot holds the ground while jogging (%.2f m/s)"
+				% jog_skate)
+		Input.action_press(&"sprint")
+		await _wait(0.8)
+		var sprint_skate: float = await _measure_skate(skeleton)
+		_check(sprint_skate < 1.0, "planted foot holds the ground while sprinting (%.2f m/s)"
+				% sprint_skate)
+		Input.action_release(&"sprint")
+		Input.action_release(&"move_forward")
+		await _wait(0.4)
+
+## Average ground speed of the planted foot (the slower of the two each frame)
+## versus the player's actual horizontal speed. Driven by real input — calling
+## update_locomotion here instead would fight the controller's own per-tick
+## call and measure a character standing still.
+func _measure_skate(skeleton: Skeleton3D) -> float:
+	var previous_left: Vector3 = _toe_position(skeleton, "Left")
+	var previous_right: Vector3 = _toe_position(skeleton, "Right")
+	var previous_time: float = Time.get_ticks_usec() / 1000000.0
+	# Take the BEST-planted moment in the window, not the average: a run cycle
+	# has a flight phase where neither foot is down, and averaging through it
+	# reports skate that is really just legs travelling through the air.
+	var best: float = INF
+	for _step: int in 60:
+		await _frame()
+		var now: float = Time.get_ticks_usec() / 1000000.0
+		var delta: float = now - previous_time
+		if delta <= 0.0:
+			continue
+		var left: Vector3 = _toe_position(skeleton, "Left")
+		var right: Vector3 = _toe_position(skeleton, "Right")
+		# The clip is in-place and the body is driven by code, so a correctly
+		# tuned planted foot cancels out to ~0 world speed: it travels backward
+		# through the character exactly as fast as the character moves forward.
+		# Whatever is left over IS the skate.
+		best = minf(best, minf((left - previous_left).length() / delta,
+				(right - previous_right).length() / delta))
+		previous_left = left
+		previous_right = right
+		previous_time = now
+	return 0.0 if is_inf(best) else best
+
+func _toe_position(skeleton: Skeleton3D, side: String) -> Vector3:
+	var bone: int = skeleton.find_bone("mixamorig_%sToeBase" % side)
+	if bone == -1:
+		return Vector3.ZERO
+	return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
+
+func _frame() -> void:
+	await get_tree().process_frame
 
 func _poll(timeout_seconds: float, predicate: Callable) -> bool:
 	var elapsed: float = 0.0

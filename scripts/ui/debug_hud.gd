@@ -12,6 +12,14 @@ extends CanvasLayer
 var _player: PlayerController
 
 func _ready() -> void:
+	# Dev-only, and both shipping Chapter One levels instance it unconditionally
+	# — so the gate lives here rather than in each level. In an exported build
+	# it stays hidden and stops polling instead of showing players an FPS and
+	# state readout (GDD §17: the real HUD is PlayerHud).
+	if not OS.is_debug_build():
+		visible = false
+		set_process(false)
+		return
 	_player = get_node_or_null(player_path) as PlayerController
 	if _player == null:
 		push_warning("DebugHud: player_path not set; showing FPS only.")

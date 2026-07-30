@@ -34,9 +34,12 @@ Automated (headless-runnable, keep green): `tests/combat/components_smoke_test.t
 
 Manual, in the movement arena:
 
-- [ ] Left-click swings: the gold blade appears, brightens during the active window, vanishes after.
+- [ ] Left-click swings: the sword is CARRIED at all times (it does not appear and vanish —
+      that was the old placeholder blade), and the blade brightens during the active window.
 - [ ] Hitting a dummy: flash, HP label drops, brief hit-stop freeze on contact.
-- [ ] A second left-click during a swing chains into light attack 2; clicking during the windup does nothing.
+- [ ] A second left-click during a swing chains into light attack 2, and a third chains into
+      light attack 3 (the chain is three links, §10.2's ceiling); clicking during the windup
+      of the first swing does nothing.
 - [ ] Right-click heavy: slower windup, bigger damage (28), stronger forward push.
 - [ ] Stamina bar drops per swing and while sprinting; refills after a short pause.
 - [ ] Whiffed swings still cost stamina.
@@ -344,10 +347,14 @@ NOW PLAYING label.
       and the chain ends back in Idle. Stopping early is always allowed.
 - [ ] Mashing light during the FIRST swing's startup does nothing (§10.1).
 - [ ] Heavy attack: overhead wind-up, then the follow-through — clearly slower than light.
-- [ ] Heavy chain of two: press heavy again DURING the swing and nothing queues; press it
-      once the swing has resolved (recovery) and the finisher slam follows. The follow-up
-      costs more stamina and deals LESS damage than the opener — chaining heavies is a
-      deliberate trade, not a mash reward.
+- [ ] ⚠️ **AWAITING A CANON RULING — do not sign this off as pass/fail yet.** Heavy chain of
+      two: press heavy again DURING the swing and nothing queues; press it once the swing has
+      resolved (recovery) and the finisher slam follows. The follow-up costs more stamina and
+      deals LESS damage than the opener. **§10.2 as written grants the player no heavy chain
+      at all** (multi-hit combos belong to enemies and the boss, §13.2), so this is shipped
+      code sitting outside locked canon pending Shehab's decision: amend §10.2, or delete the
+      second link from `heavy_chain` in player.tscn. Judge how it FEELS and note that; the
+      pass/fail is a canon question, not a QA one.
 - [ ] Sprint (Shift): the run cycle plays — arms pumping, not a sped-up walk.
 - [ ] Dodge with no direction or while locked on: an upright hop in the dodge direction
       (back/left/right) — never the forward roll facing the wrong way. Free directional

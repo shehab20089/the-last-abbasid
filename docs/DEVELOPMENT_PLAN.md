@@ -24,6 +24,12 @@ The GDD is the single source of truth; this file only tracks execution status.
 > tags, M6 balancing, §13.5 boss acceptance, and the §26 90–120 min runtime measurement.
 > These were tracked as four separate blockers, which made the owner's queue look four times
 > larger than it is. M6 cannot close without it, and M7/M8 sit behind M6.
+>
+> **Pre-flight is now done** (2026-07-30): `tests/levels/golden_path_test.tscn` rehearses the
+> whole run headlessly and every beat fires, so the chapter is known-completable before the
+> session starts; the SMOKE_TEST lines that would have made a tester file intended behaviour
+> as a bug are corrected; and the foot skate that would have contaminated the feel notes is
+> fixed. Expect balancing to be a LOOP, not one sitting.
 
 ## Conventions
 
@@ -211,7 +217,7 @@ via computer-use (movement arena vs the guard soldier): real slash + overhead he
 ground-roll dodge on screen, State: Hit flinch from a genuine enemy hit, R-heal spending a
 flask charge mid-fight (correctly refused at full health), full death→respawn cycle with
 enemy reset, lock-on marker, enemy telegraph/hit tints on the shared rig. Full regression
-25/25 suites green. Shehab's verdict (2026-07-18): clips are serviceable but not great —
+27/27 suites green. Shehab's verdict (2026-07-18): clips are serviceable but not great —
 ACCEPTED for now, quality polish deferred. The later pass, in impact order: (1) cross-fade
 blend times between clips (rig code, removes the hard-cut stiffness), (2) hand-pick
 stronger Mixamo variants per action and re-run the assembly, (3) walk/run blend +
@@ -235,7 +241,7 @@ looping `block_walk` while moving. Six new Mixamo clips fetched (dialog protocol
 strafe exported In Place; left/right verified mirrored via hips-X motion profile),
 GLB reassembled (assemble_v7, 16 clips × 117 tracks), art_review cycle extended to all
 16. Live-verified in game (chain shows two silhouettes, heavies alternate, backstep hops
-upright at 5.3 m/s) and in art_review (labeled stills of all six). 25/25 suites green.
+upright at 5.3 m/s) and in art_review (labeled stills of all six). 27/27 suites green.
 
 **M7/M2 — real combo chains + the attack-clip rebuild** (Shehab 2026-07-18: "the light
 attack animation looks so weird… I need a 3~4 combo for light and 2~3 for heavy").
@@ -261,7 +267,7 @@ attack clips now play within 4% of natural speed (no time-scale distortion). GLB
 heavy as a single attack; multi-hit combos belong to enemies/boss, §13.2). The 3-link light
 chain is compliant (§10.2 allows "two or three"), so a FOURTH light hit would also need an
 amendment. GDD.md is locked and was NOT edited — proposed §10.2 addition is in the report.
-25/25 suites green, including new assertions for the three-link chain, the heavy queue
+27/27 suites green, including new assertions for the three-link chain, the heavy queue
 window, and per-link clip wiring.
 
 **M7 — baked root motion removed (the slide-and-teleport bug)** (Shehab 2026-07-18: "the
@@ -290,7 +296,7 @@ deg. Gameplay clip lengths unchanged.
 *Guard:* `tests/animation/root_motion_test.tscn` fails if any clip in the shipped GLB
 carries net horizontal drift — verified to FAIL on the pre-fix asset (naming all 10
 offenders) and pass on the fixed one, so a future re-export cannot silently regress it.
-`tools/check_root_motion.gd` prints per-clip drift vs sway. 25/25 suites green.
+`tools/check_root_motion.gd` prints per-clip drift vs sway. 27/27 suites green.
 **Checkpoint-review remediation pass (2026-07-18).** A full audit of plan vs canon vs code
 vs assets vs tests produced a status correction and a batch of unblocked engineering:
 - **Pushed 18 local commits to origin** — the entire M7 art run, including the only real
@@ -322,4 +328,31 @@ needs a measurement pass before retuning (two audit agents disagreed on the unit
 2x, so the numbers must be re-derived rather than taken from the audit).
 
 Automated tests (run headless after `--import`, keep green): `tests/movement/movement_smoke_test.tscn`, `tests/combat/components_smoke_test.tscn`, `tests/combat/hitbox_pipeline_test.tscn`, `tests/combat/player_attack_test.tscn`, `tests/combat/player_defense_test.tscn`, `tests/combat/player_heal_test.tscn`, `tests/enemies/light_soldier_test.tscn`, `tests/saving/save_manager_test.tscn`, `tests/saving/checkpoint_test.tscn`, `tests/saving/shortcut_door_test.tscn`, `tests/ui/pause_menu_test.tscn`, `tests/ui/title_flow_test.tscn`, `tests/ui/settings_test.tscn`, `tests/levels/courtyard_slice_test.tscn`, `tests/animation/rig_animation_test.tscn`, `tests/enemies/elite_guard_test.tscn`, `tests/enemies/group_combat_test.tscn`, `tests/levels/district_test.tscn`, `tests/narrative/narrative_flow_test.tscn`, `tests/enemies/captain_boss_test.tscn`, `tests/ui/credits_localization_test.tscn`,
-`tests/animation/visual_swap_test.tscn`, `tests/animation/root_motion_test.tscn`, `tests/movement/camera_rig_test.tscn`, `tests/levels/chapter_ending_test.tscn`.
+`tests/animation/visual_swap_test.tscn`, `tests/animation/root_motion_test.tscn`, `tests/movement/camera_rig_test.tscn`, `tests/levels/chapter_ending_test.tscn`, `tests/levels/golden_path_test.tscn`, `tests/ui/dev_overlay_test.tscn`.
+
+**Playthrough pre-flight pass (2026-07-30).** Cleared the blockers that would have wasted or
+corrupted the owner's playthrough session:
+- **Committed the environment/vista work** (47 MB, 17 GLBs, background skyline) that had been
+  sitting untracked on one disk — the same single-disk failure mode the previous checkpoint
+  flagged. Verified before committing rather than assumed: no colliders in any GLB, not in the
+  `navigation_geometry` group, district navmesh assertions unchanged.
+- **Gated the debug HUD** (`OS.is_debug_build()`), which was instanced unconditionally in BOTH
+  shipping levels with no export exclusion — the FPS/state panel was reaching players. Guarded
+  by `tests/ui/dev_overlay_test.tscn`.
+- **Corrected SMOKE_TEST**: it described the vanished placeholder blade (weapons are carried
+  now), a 2-link light chain (it is 3), and made the heavy chain a pass criterion when §10.2
+  grants the player no heavy chain — that last one is now flagged as awaiting Shehab's ruling
+  rather than presented as a QA item.
+- **Fixed foot skate.** The rig's reference speeds were never matched to the imported clips.
+  Measured the authored gait from the toe bones (walk 1.2 m/s, run 3.5 m/s), set
+  `run_speed_threshold` to 2.0 — so ordinary movement at 5 m/s correctly uses the run clip,
+  since 5 m/s IS a jog — and raised the run playback clamp to cover sprint. Skate dropped from
+  ~3 m/s to under 0.5. Overridden on the player rig, not the shared defaults, so the box
+  mannequins (which have no `run` clip) are untouched.
+- **Rehearsed the chapter** with `tests/levels/golden_path_test.tscn`: spawn → wounded soldier →
+  checkpoint rest → burned approach → scholar → archive → elite → gate → arena → Captain. All
+  beats fire. Two things it taught: the narrative zones are small enough that being ~6 m off
+  misses them entirely, and the chapter ending only wires up when the player physically crosses
+  the arena threshold at z=−32.75.
+
+27/27 suites green.

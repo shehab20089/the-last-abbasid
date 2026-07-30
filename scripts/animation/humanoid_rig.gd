@@ -295,7 +295,9 @@ func update_locomotion(speed: float) -> void:
 	if speed < 0.2:
 		_play_clip(&"idle", 1.0)
 	elif speed > run_speed_threshold and has_clip(&"run"):
-		_play_clip(&"run", clampf(speed / maxf(run_reference_speed, 0.1), 0.6, 2.0))
+		# Upper clamp covers sprint: at 8 m/s against a 3.6 m/s clip the ratio
+		# is 2.22, and clamping at 2.0 left ~0.7 m/s of visible foot skate.
+		_play_clip(&"run", clampf(speed / maxf(run_reference_speed, 0.1), 0.6, 2.4))
 	else:
 		_play_clip(&"walk", clampf(speed / maxf(walk_reference_speed, 0.1), 0.6, 2.4))
 
