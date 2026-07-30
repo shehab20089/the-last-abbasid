@@ -1,0 +1,119 @@
+[gd_scene load_steps=18 format=3]
+
+; Chapter One city vista (ART_ASSET_LIST E9 — "distant city vista pieces:
+; rooftops, domes, minarets, respectful, background only").
+;
+; PURELY VISUAL. No node here carries a collider and nothing is in the
+; `navigation_geometry` group, so runtime_nav_baker.gd (which parses STATIC
+; COLLIDERS from that group only) cannot see any of it — adding this scene
+; cannot move a navmesh polygon or block the player.
+;
+; COMPOSITION NOTES. The play area is x [-30.5, 50.5], z [-53.5, 35.5] with
+; 5 m walls, and the player's eye is ~1.7 m, so anything beyond the wall only
+; reads above the grazing line over the parapet. Two rules follow:
+;   1. Pieces sit as close to the wall as their own footprint allows (a few
+;      metres of clearance, no more) — pushed far out they vanish entirely.
+;   2. The mosque is rotated 180 deg so its DOMED PRAYER HALL faces the level.
+;      Its footprint is half courtyard; at 0 deg the near edge is an open sahn
+;      and the dome ends up 40 m further back, invisible behind the parapet.
+;
+; Source models face +Z after the glTF Y-up conversion, so rotation is
+; 0 for pieces north of the level, 180 south, +90 west, -90 east.
+
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/mosque.glb" id="1_mosque"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/palace.glb" id="2_palace"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/madrasa.glb" id="3_madrasa"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/caravanserai.glb" id="4_caravanserai"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/market.glb" id="5_market"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/watchtower.glb" id="6_watchtower"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/city_gate.glb" id="7_gate"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/wall_segment_20m.glb" id="8_wall"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/wall_tower.glb" id="9_walltower"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/house_a.glb" id="10_house_a"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/house_b.glb" id="11_house_b"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/house_c.glb" id="12_house_c"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/house_d.glb" id="13_house_d"]
+[ext_resource type="PackedScene" path="res://assets/environment/abbasid_pack/models/palm_tree.glb" id="14_palm"]
+[ext_resource type="Script" path="res://scripts/levels/vista_lod.gd" id="15_vistalod"]
+
+; Sand plain the vista stands on. The district floor's top face is y = 0 and
+; this sits 2 cm below it, so it never z-fights inside the play area but stops
+; the skyline floating over empty sky beyond the walls.
+[sub_resource type="BoxMesh" id="BoxMesh_outer_ground"]
+size = Vector3(760, 1, 760)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sand"]
+albedo_color = Color(0.596078, 0.529412, 0.403922, 1)
+roughness = 0.95
+
+[node name="CityVista" type="Node3D"]
+script = ExtResource("15_vistalod")
+
+[node name="OuterGround" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.52, -9)
+mesh = SubResource("BoxMesh_outer_ground")
+surface_material_override/0 = SubResource("StandardMaterial3D_sand")
+
+; --- north skyline: the monumental quarter, seen over WallN (z = -53.5) ---
+
+[node name="Mosque" parent="." instance=ExtResource("1_mosque")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, -86)
+
+[node name="Palace" parent="." instance=ExtResource("2_palace")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0, -78)
+
+[node name="Madrasa" parent="." instance=ExtResource("3_madrasa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0, -72)
+
+[node name="HouseNorthA" parent="." instance=ExtResource("10_house_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -61)
+
+[node name="HouseNorthB" parent="." instance=ExtResource("11_house_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -60)
+
+; --- east quarter, seen over WallE (x = 50.5) ---
+
+[node name="Caravanserai" parent="." instance=ExtResource("4_caravanserai")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 76, 0, -6)
+
+[node name="HouseEast" parent="." instance=ExtResource("12_house_c")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 58, 0, 20)
+
+[node name="WallTowerEast" parent="." instance=ExtResource("9_walltower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 0, -34)
+
+; --- west quarter, seen over WallW (x = -30.5) ---
+
+[node name="Market" parent="." instance=ExtResource("5_market")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -50, 0, 4)
+
+[node name="HouseWest" parent="." instance=ExtResource("13_house_d")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -39, 0, -28)
+
+[node name="Watchtower" parent="." instance=ExtResource("6_watchtower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, 26)
+
+; --- south: the city gate the district backs onto, over WallS (z = 35.5) ---
+
+[node name="CityGate" parent="." instance=ExtResource("7_gate")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, 46)
+
+[node name="WallSouthWest" parent="." instance=ExtResource("8_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -17, 0, 46)
+
+[node name="WallSouthEast" parent="." instance=ExtResource("8_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 37, 0, 46)
+
+; --- planting, to break up the roofline ---
+
+[node name="PalmNorth1" parent="." instance=ExtResource("14_palm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, -58)
+
+[node name="PalmNorth2" parent="." instance=ExtResource("14_palm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -58)
+
+[node name="PalmWest" parent="." instance=ExtResource("14_palm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, 14)
+
+[node name="PalmSouth" parent="." instance=ExtResource("14_palm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 40)

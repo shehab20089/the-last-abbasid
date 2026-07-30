@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/narrative/manuscript_fragment.tscn" id="19_fragment"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/captain/captain_boss.tscn" id="20_captain"]
 [ext_resource type="Script" path="res://scripts/levels/captain_arena_director.gd" id="21_director"]
+[ext_resource type="PackedScene" path="res://scenes/levels/chapter_01/city_vista.tscn" id="22_vista"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dusk"]
 sky_top_color = Color(0.219608, 0.286275, 0.443137, 1)
@@ -1132,3 +1133,7 @@ player_path = NodePath("../Player")
 player_path = NodePath("../Player")
 
 [node name="PauseMenu" parent="." instance=ExtResource("5_pause")]
+
+; Background city skyline beyond the district walls (E9). Visual only — no
+; colliders, not in `navigation_geometry`, so the navmesh bake is unaffected.
+[node name="CityVista" parent="." instance=ExtResource("22_vista")]
